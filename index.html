@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Same Race, 12 Words Later — WebGL2 Shader Showcase</title>
+
+  <style id="offline-ui-styles">
+    *, *::before, *::after { box-sizing: border-box; }
+    button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+    .hidden { display: none; }
+    .fixed { position: fixed; }
+    .inset-0 { inset: 0; }
+    .inset-x-0 { left: 0; right: 0; }
+    .inset-x-3 { left: 0.75rem; right: 0.75rem; }
+    .top-3 { top: 0.75rem; }
+    .top-4 { top: 1rem; }
+    .top-16 { top: 4rem; }
+    .right-4 { right: 1rem; }
+    .bottom-2\.5 { bottom: 0.625rem; }
+    .bottom-28 { bottom: 7rem; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .space-y-1 > :not(:first-child) { margin-top: 0.25rem; }
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
+    .w-7 { width: 1.75rem; }
+    .h-7 { height: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .h-8 { height: 2rem; }
+    .w-72 { width: 18rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-full { max-width: 100%; }
+    .max-w-\[68vw\] { max-width: 68vw; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pl-1 { padding-left: 0.25rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .mr-1\.5 { margin-right: 0.375rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid rgba(255, 255, 255, 0.12); }
+    .border-b { border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
+    .border-l { border-left: 1px solid rgba(255, 255, 255, 0.15); }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.40); }
+    .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-400\/20 { background-color: rgba(251, 191, 36, 0.20); }
+    .bg-amber-400\/25 { background-color: rgba(251, 191, 36, 0.25); }
+    .bg-neutral-950 { background-color: #0a0a0a; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-snug { line-height: 1.375; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-white\/60 { color: rgba(255, 255, 255, 0.60); }
+    .text-amber-50 { color: #fffbeb; }
+    .text-amber-100\/60 { color: rgba(254, 243, 199, 0.60); }
+    .text-amber-100\/65 { color: rgba(254, 243, 199, 0.65); }
+    .text-amber-100\/75 { color: rgba(254, 243, 199, 0.75); }
+    .text-amber-100\/80 { color: rgba(254, 243, 199, 0.80); }
+    .text-amber-100\/85 { color: rgba(254, 243, 199, 0.85); }
+    .text-amber-100\/90 { color: rgba(254, 243, 199, 0.90); }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-200\/70 { color: rgba(253, 230, 138, 0.70); }
+    .text-amber-200\/90 { color: rgba(253, 230, 138, 0.90); }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-300\/85 { color: rgba(252, 211, 77, 0.85); }
+    .text-neutral-300 { color: #d4d4d4; }
+    .text-neutral-950 { color: #0a0a0a; }
+    .opacity-90 { opacity: 0.9; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .transition-colors { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+    .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.10); }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-amber-50:hover { color: #fffbeb; }
+    .hover\:text-amber-200:hover { color: #fde68a; }
+    .text-white\/20 { color: rgba(255, 255, 255, 0.20); }
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex; }
+      .sm\:inline-block { display: inline-block; }
+      .sm\:inset-x-4 { left: 1rem; right: 1rem; }
+      .sm\:top-4 { top: 1rem; }
+      .sm\:bottom-3\.5 { bottom: 0.875rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:max-w-none { max-width: none; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:inline { display: inline; }
+    }
+  </style>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0c0b;
+      color: #f4efe8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Glass surfaces with crisp hairline contrast */
+    .glass-bar {
+      background: rgba(14, 12, 11, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 240, 220, 0.14);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .step-btn {
+      transition: all 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .step-btn:hover {
+      background: rgba(255, 232, 200, 0.14);
+    }
+    .step-btn.active {
+      background: #f59e0b;
+      color: #16110a;
+      border-color: #fbbf24;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+    }
+    .step-btn.passed {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    /* Custom split handle */
+    #split-line {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 250, 240, 0.92);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 15;
+    }
+    #split-handle {
+      position: fixed;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(14, 12, 11, 0.78);
+      border: 1.5px solid rgba(255, 245, 225, 0.9);
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+    }
+
+    /* Scrollbar hiding for mobile strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Pass drawer animation */
+    #passes-drawer {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    #passes-drawer.hidden-drawer {
+      transform: translateX(18px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Toggle switch */
+    .toggle-pill {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 150ms ease;
+      flex-shrink: 0;
+    }
+    .toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+    .pass-row.on .toggle-pill {
+      background: #f59e0b;
+    }
+    .pass-row.on .toggle-pill::after {
+      transform: translateX(14px);
+      background: #14100a;
+    }
+
+    /* Subtitle fade */
+    #quote-text {
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.82), 0 1px 4px rgba(0, 0, 0, 0.9);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+    #quote-text.swap {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* UI hidden mode */
+    body.hud-hidden .hud-layer {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .hud-layer {
+      transition: opacity 220ms ease;
+    }
+
+    @media (max-width: 640px) {
+      #passes-drawer {
+        right: 8px !important;
+        left: 8px !important;
+        width: auto !important;
+        top: auto !important;
+        bottom: 118px !important;
+        max-height: 52vh !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <!-- Split compare divider -->
+  <div id="split-line" style="display:none; left:50%;"></div>
+  <button id="split-handle" type="button" aria-label="Drag to compare before and after" style="display:none; left:50%;">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div id="split-labels" class="hud-layer pointer-events-none fixed top-16 inset-x-0 flex justify-between px-4 sm:px-6 z-10" style="display:none;">
+    <span class="glass-bar px-2.5 py-1 rounded-full text-xs font-medium text-amber-100/90">0 · Flat Orange</span>
+    <span id="split-right-label" class="glass-bar px-2.5 py-1 rounded-full text-xs font-medium text-amber-300">12 · ACES Filmic</span>
+  </div>
+
+  <!-- Top chrome -->
+  <header class="hud-layer fixed top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Title badge -->
+    <div class="glass-bar pointer-events-auto rounded-full px-3.5 py-1.5 flex items-center gap-2.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+      <span class="text-xs sm:text-sm font-semibold tracking-tight text-amber-50">Same Race, 12 Words Later</span>
+      <span id="fps-badge" class="hidden sm:inline-block font-mono text-xs text-amber-200/70 pl-1 border-l border-white/15 tabular-nums">-- fps</span>
+    </div>
+
+    <!-- Right action controls -->
+    <div class="glass-bar pointer-events-auto rounded-full p-1 flex items-center gap-1">
+      <button id="btn-autoplay" type="button" class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-amber-50 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap">
+        <svg id="icon-play-seq" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/></svg>
+        <span id="label-autoplay">Replay 0→12</span>
+      </button>
+      <button id="btn-split" type="button" class="px-2.5 py-1 rounded-full text-xs font-medium text-amber-100/85 hover:bg-white/10 whitespace-nowrap">
+        Split
+      </button>
+      <button id="btn-passes" type="button" class="px-2.5 py-1 rounded-full text-xs font-medium text-amber-100/85 hover:bg-white/10 whitespace-nowrap">
+        Passes
+      </button>
+      <button id="btn-pause" type="button" title="Pause / Resume motion" class="w-7 h-7 rounded-full flex items-center justify-center text-amber-100/85 hover:bg-white/10">
+        <svg id="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="2" width="3" height="8" rx="0.6"/><rect x="7" y="2" width="3" height="8" rx="0.6"/></svg>
+      </button>
+      <button id="btn-hide" type="button" title="Hide UI (H)" class="hidden sm:flex w-7 h-7 rounded-full items-center justify-center text-amber-100/75 hover:bg-white/10">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Expandable Individual Passes & Camera Drawer -->
+  <aside id="passes-drawer" class="hud-layer hidden-drawer glass-bar fixed top-16 right-4 bottom-28 w-72 rounded-2xl z-30 flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+      <span class="text-xs font-semibold uppercase tracking-wider text-amber-200/90">Rendering Pipeline</span>
+      <div class="flex items-center gap-2 text-xs">
+        <button id="btn-all-off" type="button" class="text-amber-100/65 hover:text-amber-50">None</button>
+        <span class="text-white/20">·</span>
+        <button id="btn-all-on" type="button" class="text-amber-300 hover:text-amber-200">All 12</button>
+        <button id="btn-close-drawer" type="button" class="ml-1 text-white/60 hover:text-white">✕</button>
+      </div>
+    </div>
+
+    <!-- Camera presets -->
+    <div class="px-3 py-2.5 border-b border-white/10">
+      <div class="text-xs text-amber-100/55 mb-1.5 px-1">Camera Angle</div>
+      <div class="grid grid-cols-3 gap-1 text-xs">
+        <button data-cam="hero" class="cam-btn px-2 py-1 rounded-lg bg-amber-400/20 text-amber-200 border border-amber-400/40 font-medium">Hero</button>
+        <button data-cam="reflect" class="cam-btn px-2 py-1 rounded-lg bg-white/5 text-amber-100/80 border border-white/10 hover:bg-white/10">Water</button>
+        <button data-cam="spikes" class="cam-btn px-2 py-1 rounded-lg bg-white/5 text-amber-100/80 border border-white/10 hover:bg-white/10">Spikes</button>
+        <button data-cam="flag" class="cam-btn px-2 py-1 rounded-lg bg-white/5 text-amber-100/80 border border-white/10 hover:bg-white/10">Flag</button>
+        <button data-cam="fire" class="cam-btn px-2 py-1 rounded-lg bg-white/5 text-amber-100/80 border border-white/10 hover:bg-white/10">Fire</button>
+        <button data-cam="aerial" class="cam-btn px-2 py-1 rounded-lg bg-white/5 text-amber-100/80 border border-white/10 hover:bg-white/10">High</button>
+      </div>
+    </div>
+
+    <!-- Individual quality selector -->
+    <div class="px-3 py-2 border-b border-white/10 flex items-center justify-between text-xs">
+      <span class="text-amber-100/60 px-1">Render Scale</span>
+      <div class="flex gap-1">
+        <button data-q="0.65" class="q-btn px-2 py-0.5 rounded bg-white/5 text-amber-100/75 hover:bg-white/10">Fast</button>
+        <button data-q="0.9" class="q-btn px-2 py-0.5 rounded bg-amber-400/25 text-amber-200 font-medium">Auto</button>
+        <button data-q="1.2" class="q-btn px-2 py-0.5 rounded bg-white/5 text-amber-100/75 hover:bg-white/10">Sharp</button>
+      </div>
+    </div>
+
+    <!-- 12 Pass toggles -->
+    <div id="pass-list" class="flex-1 overflow-y-auto px-2 py-2 space-y-1"></div>
+  </aside>
+
+  <!-- Subtle floating restore pill when UI is hidden -->
+  <button id="btn-show-hud" type="button" class="fixed top-4 right-4 z-40 glass-bar px-3 py-1.5 rounded-full text-xs text-amber-100/90 hidden">
+    Show UI (H)
+  </button>
+
+  <!-- Bottom poetic caption + 0-12 step rail -->
+  <footer class="hud-layer fixed bottom-2.5 inset-x-3 sm:bottom-3.5 sm:inset-x-4 z-20 flex flex-col items-center gap-1.5 pointer-events-none">
+    <!-- Poetic subtitle with subtle scrim for effortless contrast over reflections -->
+    <div class="max-w-2xl text-center px-4 py-1.5 rounded-2xl" style="background:radial-gradient(ellipse at center, rgba(10,8,7,0.62) 0%, rgba(10,8,7,0.28) 65%, rgba(10,8,7,0) 100%);">
+      <div id="step-kicker" class="text-xs font-mono uppercase tracking-widest text-amber-300 mb-0.5" style="text-shadow:0 1px 10px rgba(0,0,0,0.95);">
+        12 / 12 · ACES Filmic Tone Mapping
+      </div>
+      <p id="quote-text" class="text-sm sm:text-base font-medium text-amber-50 leading-snug">
+        ACES filmic tone mapping balances it all. Same race, 12 words later.
+      </p>
+    </div>
+
+    <!-- Compact step bar -->
+    <div class="glass-bar pointer-events-auto rounded-2xl p-1.5 max-w-full flex items-center gap-1.5">
+      <button id="btn-prev" type="button" aria-label="Previous step" class="w-8 h-8 rounded-xl flex items-center justify-center text-amber-100/85 hover:bg-white/10 flex-shrink-0">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+      </button>
+
+      <div id="step-rail" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[68vw] sm:max-w-none"></div>
+
+      <button id="btn-next" type="button" aria-label="Next step" class="w-8 h-8 rounded-xl flex items-center justify-center text-amber-100/85 hover:bg-white/10 flex-shrink-0">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Fallback message if WebGL2 missing -->
+  <div id="webgl-error" class="hidden fixed inset-0 z-50 bg-neutral-950 flex items-center justify-center p-6 text-center">
+    <div class="max-w-md space-y-2">
+      <h1 class="text-lg font-semibold text-amber-200">WebGL2 Unavailable</h1>
+      <p class="text-sm text-neutral-300" id="webgl-error-msg">This interactive 12-pass shader showcase requires WebGL2.</p>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // 12 Rendering Techniques Metadata (exact sequence from the prompt)
+  // ---------------------------------------------------------------------------
+  const PASSES = [
+    {
+      id: 0,
+      key: 'base',
+      short: 'Base',
+      name: 'Flat Orange Base',
+      quote: 'Flat orange desert, uncracked boulders, floating cars, and plastic fire.',
+      uniform: null
+    },
+    {
+      id: 1,
+      key: 'noise',
+      short: 'Noise',
+      name: 'Procedural Noise',
+      quote: 'Procedural noise turns flat orange into sand.',
+      uniform: 'uNoise'
+    },
+    {
+      id: 2,
+      key: 'normal',
+      short: 'Normals',
+      name: 'Normal Mapping',
+      quote: 'Normal mapping cuts cracks in the boulders.',
+      uniform: 'uNormalMap'
+    },
+    {
+      id: 3,
+      key: 'rough',
+      short: 'Roughness',
+      name: 'Roughness Map',
+      quote: 'A roughness map splits chrome from rust.',
+      uniform: 'uRoughnessMap'
+    },
+    {
+      id: 4,
+      key: 'ao',
+      short: 'AO',
+      name: 'Ambient Occlusion',
+      quote: 'Ambient occlusion darkens every gap.',
+      uniform: 'uAO'
+    },
+    {
+      id: 5,
+      key: 'shadow',
+      short: 'Shadows',
+      name: 'Soft Directional Shadows',
+      quote: 'Let the cars still float, soft directional shadows put them on the ground.',
+      uniform: 'uShadows'
+    },
+    {
+      id: 6,
+      key: 'sss',
+      short: 'SSS',
+      name: 'Subsurface Scattering',
+      quote: 'Subsurface scattering lights the flag from behind.',
+      uniform: 'uSSS'
+    },
+    {
+      id: 7,
+      key: 'refl',
+      short: 'Reflect',
+      name: 'Planar Reflection',
+      quote: 'Now the water. Planar reflection gives you the race twice.',
+      uniform: 'uReflection'
+    },
+    {
+      id: 8,
+      key: 'caust',
+      short: 'Caustics',
+      name: 'Water Caustics',
+      quote: 'Water caustics ripple over the sunken rocks.',
+      uniform: 'uCaustics'
+    },
+    {
+      id: 9,
+      key: 'fresnel',
+      short: 'Fresnel',
+      name: 'Fresnel Rim Light',
+      quote: 'Fresnel rim light traces every spike.',
+      uniform: 'uFresnel'
+    },
+    {
+      id: 10,
+      key: 'fog',
+      short: 'Vol Fog',
+      name: 'Volumetric Fog',
+      quote: 'Volumetric fog buries the cliffs in dust.',
+      uniform: 'uVolFog'
+    },
+    {
+      id: 11,
+      key: 'bloom',
+      short: 'Bloom',
+      name: 'Emissive Bloom',
+      quote: 'One car left, but the fire looks like plastic. Emissive bloom, now it burns.',
+      uniform: 'uBloom'
+    },
+    {
+      id: 12,
+      key: 'aces',
+      short: 'ACES',
+      name: 'ACES Filmic Tone Mapping',
+      quote: 'ACES filmic tone mapping balances it all. Same race, 12 words later.',
+      uniform: 'uACES'
+    }
+  ];
+
+  // Camera presets tailored to showcase specific techniques
+  const CAM_PRESETS = {
+    hero:    { yaw: 0.02,  pitch: 0.11, dist: 8.15, target: [0.05, 0.92, -0.95], fov: 49 },
+    reflect: { yaw: -0.04, pitch: 0.06, dist: 7.40, target: [-0.08, 0.42, -0.45], fov: 50 },
+    spikes:  { yaw: -0.58, pitch: 0.15, dist: 4.10, target: [-1.45, 0.68, 1.05],  fov: 42 },
+    flag:    { yaw: 0.18,  pitch: 0.07, dist: 5.10, target: [0.95, 2.55, -2.55],  fov: 44 },
+    fire:    { yaw: 0.36,  pitch: 0.12, dist: 4.85, target: [-2.25, 0.85, 0.65],  fov: 46 },
+    aerial:  { yaw: 0.16,  pitch: 0.40, dist: 10.9, target: [-0.10, 0.45, -0.60], fov: 48 }
+  };
+
+  // State
+  const state = {
+    step: 12,
+    flags: new Array(13).fill(1),
+    paused: false,
+    time: 4.2,
+    autoplay: false,
+    autoplayTimer: 0,
+    split: false,
+    splitPos: 0.5,
+    quality: 0.9,
+    drawerOpen: false,
+    hudHidden: false,
+    camPreset: 'hero',
+    cam: { ...CAM_PRESETS.hero, target: [...CAM_PRESETS.hero.target] },
+    camGoal: { ...CAM_PRESETS.hero, target: [...CAM_PRESETS.hero.target] }
+  };
+  state.flags[0] = 0;
+
+  // ---------------------------------------------------------------------------
+  // WebGL2 Setup
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById('viewport');
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+
+  if (!gl) {
+    document.getElementById('webgl-error').classList.remove('hidden');
+    return;
+  }
+
+  // Float render target capability detection with graceful HDR-packed RGBA8 fallback
+  const extColorFloat = gl.getExtension('EXT_color_buffer_float');
+  const extColorHalf = gl.getExtension('EXT_color_buffer_half_float');
+  const extFloatLinear = gl.getExtension('OES_texture_float_linear');
+  const useFloatFBO = Boolean(extColorFloat || extColorHalf);
+  // Half-float linear filtering is guaranteed in WebGL2 core; float is optional
+  const internalFormat = useFloatFBO ? gl.RGBA16F : gl.RGBA8;
+  const texType = useFloatFBO ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  const texFilter = gl.LINEAR;
+
+  // ---------------------------------------------------------------------------
+  // Shaders
+  // ---------------------------------------------------------------------------
+  const FULLSCREEN_VERT = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+  const SCENE_FRAG = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec3  uCamPos;
+uniform mat3  uCamMat;
+uniform float uFovScale;
+uniform float uEncodePacked;
+
+// Feature flags (0.0 or 1.0)
+uniform float uNoise;
+uniform float uNormalMap;
+uniform float uRoughnessMap;
+uniform float uAO;
+uniform float uShadows;
+uniform float uSSS;
+uniform float uReflection;
+uniform float uCaustics;
+uniform float uFresnel;
+uniform float uVolFog;
+uniform float uBloom;
+uniform float uACES;
+
+// Sun positioned low behind the flag and canyon notch
+const vec3 SUN_DIR = normalize(vec3(0.11, 0.145, -0.983));
+
+// -----------------------------------------------------------------------------
+// Fast procedural hashes & noise
+// -----------------------------------------------------------------------------
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float hash13(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12(i + vec2(0.0, 0.0)), hash12(i + vec2(1.0, 0.0)), u.x),
+    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float vnoise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(
+      mix(hash13(i + vec3(0,0,0)), hash13(i + vec3(1,0,0)), u.x),
+      mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), u.x),
+      u.y
+    ),
+    mix(
+      mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), u.x),
+      mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), u.x),
+      u.y
+    ),
+    u.z
+  );
+}
+
+const mat2 M2 = mat2(0.80, -0.60, 0.60, 0.80);
+
+float fbm2(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * vnoise2(p);
+    p = M2 * p * 2.07 + 13.7;
+    a *= 0.5;
+  }
+  return v;
+}
+
+float fbm3(vec3 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 3; i++) {
+    v += a * vnoise3(p);
+    p = p * 2.05 + vec3(17.1, 31.7, 11.3);
+    a *= 0.5;
+  }
+  return v;
+}
+
+// Voronoi edge distance for rock cracks & water caustics
+vec2 hash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+// Returns distance to closest Voronoi cell edge (cracks!)
+float voronoiEdge(vec2 x) {
+  vec2 n = floor(x);
+  vec2 f = fract(x);
+  vec2 mr, mg;
+  float md = 8.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      vec2 r = g + o - f;
+      float d = dot(r, r);
+      if (d < md) { md = d; mr = r; mg = g; }
+    }
+  }
+  md = 8.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = mg + vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      vec2 r = g + o - f;
+      if (dot(mr - r, mr - r) > 0.00001) {
+        md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));
+      }
+    }
+  }
+  return md;
+}
+
+// Animated caustic pattern
+float causticCell(vec2 p, float t) {
+  vec2 n = floor(p);
+  vec2 f = fract(p);
+  float m1 = 8.0, m2 = 8.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      o = 0.5 + 0.45 * sin(t + 6.2831 * o);
+      float d = length(g + o - f);
+      if (d < m1) { m2 = m1; m1 = d; }
+      else if (d < m2) { m2 = d; }
+    }
+  }
+  float edge = clamp(m2 - m1, 0.0, 1.0);
+  return pow(1.0 - smoothstep(0.0, 0.42, edge), 2.8);
+}
+
+// -----------------------------------------------------------------------------
+// SDF primitives
+// -----------------------------------------------------------------------------
+mat2 rot2(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+float sdBox(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float sdRoundBox(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+float sdConeTap(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+  vec3 ba = b - a;
+  float l2 = dot(ba, ba);
+  float rr = ra - rb;
+  float a2 = l2 - rr * rr;
+  float il2 = 1.0 / l2;
+  vec3 pa = p - a;
+  float y = dot(pa, ba);
+  float z = y - l2;
+  vec3 x = pa * l2 - ba * y;
+  float x2 = dot(x, x);
+  float y2 = y * y * l2;
+  float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - rb;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - ra;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - ra;
+}
+
+float sdCylinderY(vec3 p, float h, float r) {
+  vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+// Fast closed-form tapered spike (visually identical razor spikes, ~4x faster)
+float sdTaperCap(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - mix(ra, rb, h);
+}
+
+// Organic domain-warped cellular rock crack distance (natural sandstone fissures!)
+float fastCrack(vec2 x) {
+  vec2 warp = vec2(vnoise2(x * 1.35 + 1.7), vnoise2(x * 1.35 + 8.3)) - 0.5;
+  vec2 px = x + warp * 0.58;
+  vec2 n = floor(px);
+  vec2 f = fract(px);
+  float m1 = 8.0, m2 = 8.0;
+  for (int j = 0; j <= 1; j++) {
+    for (int i = 0; i <= 1; i++) {
+      vec2 g = vec2(float(i) - 0.5, float(j) - 0.5);
+      vec2 o = hash22(n + vec2(float(i), float(j)));
+      vec2 r = g + (o - 0.5) * 0.86 - (f - 0.5);
+      float d = dot(r, r);
+      if (d < m1) { m2 = m1; m1 = d; }
+      else if (d < m2) { m2 = d; }
+    }
+  }
+  return sqrt(m2) - sqrt(m1);
+}
+
+// -----------------------------------------------------------------------------
+// Scene layout helpers (animated gently)
+// -----------------------------------------------------------------------------
+vec3 carAPos() {
+  float bob = sin(uTime * 2.1) * 0.04 + sin(uTime * 5.3) * 0.01;
+  return vec3(-1.45, 0.58 + bob, 1.05);
+}
+vec3 carBPos() {
+  float bob = sin(uTime * 2.4 + 1.9) * 0.038 + sin(uTime * 4.9 + 0.7) * 0.01;
+  return vec3(1.88, 0.54 + bob, -0.68);
+}
+
+vec3 toCarA(vec3 p) {
+  p -= carAPos();
+  p.xz = rot2(-0.56) * p.xz;
+  p.yz = rot2(0.025 * sin(uTime * 2.1 + 0.5)) * p.yz;
+  p.xy = rot2(-0.045 + 0.022 * sin(uTime * 1.6)) * p.xy;
+  return p;
+}
+
+vec3 toCarB(vec3 p) {
+  p -= carBPos();
+  p.xz = rot2(-0.44) * p.xz;
+  p.yz = rot2(0.022 * sin(uTime * 2.4)) * p.yz;
+  p.xy = rot2(0.05 + 0.018 * sin(uTime * 1.8 + 1.0)) * p.xy;
+  return p;
+}
+
+// -----------------------------------------------------------------------------
+// Desert terrain, oasis basin & wide Monument Valley canyon mesas
+// -----------------------------------------------------------------------------
+float terrainHeight(vec2 p) {
+  vec2 q = p;
+  float poolA = length((q - vec2(0.45, 2.55)) * vec2(0.24, 0.30));
+  float poolB = length((q - vec2(-0.95, 3.65)) * vec2(0.23, 0.38));
+  float poolC = length((q - vec2(1.55, -1.45)) * vec2(0.29, 0.23));
+  float pool = min(min(poolA, poolB), poolC);
+
+  float h = smoothstep(0.76, 1.52, pool) * 0.88 - 0.50;
+
+  // Bright low sand bank just left-behind Car A so directional shadow anchors it sharply
+  vec2 ds = (q - vec2(-2.25, 0.22)) * vec2(0.45, 0.54);
+  h += exp(-dot(ds, ds)) * 0.48;
+
+  // Sweeping desert dunes framing the horizon banks
+  float sideRise = smoothstep(4.2, 11.5, abs(q.x)) * (0.88 + 0.42 * sin(q.y * 0.22 + q.x * 0.16));
+  h += sideRise;
+
+  float dune = sin(q.x * 0.42 + q.y * 0.28) * 0.075 + cos(q.y * 0.65 - q.x * 0.24) * 0.045;
+  h += dune * smoothstep(-0.08, 0.35, h);
+
+  if (h < -0.02) h = clamp(h, -0.56, -0.02);
+  return h;
+}
+
+// Distant stratified canyon mesas firmly rooted into the desert floor!
+float canyonSDF(vec3 p) {
+  if (p.z > -12.0 && abs(p.x) < 11.0) return 6.0;
+
+  // Taper slightly narrower toward top without shifting bottom base upward!
+  float slope = max(0.0, p.y) * 0.18;
+
+  // Iconic flat-top left mesa wall rooted down to y = -5.0
+  float mL = sdRoundBox(vec3(p.x + 17.5, p.y + 0.5, p.z + 25.0), vec3(max(2.0, 9.2 - slope), 4.6, 6.2), 0.72);
+  // Secondary far-left butte rooted down to y = -5.0
+  float sL = sdRoundBox(vec3(p.x + 10.6, p.y + 1.2, p.z + 34.5), vec3(max(1.5, 4.4 - slope * 0.7), 3.6, 3.8), 0.55);
+
+  // Iconic flat-top right mesa wall rooted down to y = -5.0
+  float mR = sdRoundBox(vec3(p.x - 19.0, p.y + 0.2, p.z + 26.5), vec3(max(2.0, 9.8 - slope), 4.9, 6.5), 0.76);
+  // Far-right stepped terrace rooted down to y = -5.0
+  float sR = sdRoundBox(vec3(p.x - 11.8, p.y + 1.0, p.z + 38.5), vec3(max(1.5, 5.4 - slope * 0.7), 3.9, 4.0), 0.58);
+
+  // Low hazy distant horizon ridge rooted underground
+  float ridge = sdRoundBox(vec3(p.x - 0.5, p.y + 2.2, p.z + 44.0), vec3(32.0, 3.2, 4.8), 0.65);
+  ridge += sin(p.x * 0.22 + 0.6) * 0.30 + cos(p.x * 0.48) * 0.14;
+
+  // Subtle horizontal sedimentary strata carving
+  float strata = sin(p.y * 3.1 + sin(p.x * 0.26 + p.z * 0.20) * 0.5) * 0.055;
+  float d = min(min(mL, sL), min(min(mR, sR), ridge));
+  return d * 0.62 + strata;
+}
+
+// -----------------------------------------------------------------------------
+// Sleek fighter-jet spiked hover-racer SDF
+// -----------------------------------------------------------------------------
+vec2 sdSpikeCar(vec3 p, float isBurning) {
+  float mat = 4.0;
+  vec3 s = vec3(abs(p.x), p.y, p.z);
+
+  // Low aerodynamic wedge fuselage
+  vec3 hullP = p - vec3(0.0, 0.02, 0.06);
+  float hull = sdRoundBox(hullP + vec3(0.0, max(0.0, hullP.z * 0.145), 0.0), vec3(0.45, 0.135, 1.18), 0.07);
+  if (p.z > 0.30) hull = max(hull, s.x - (0.47 - (p.z - 0.30) * 0.21));
+  float hoodCut = sdRoundBox(p - vec3(0.0, 0.15, 0.78), vec3(0.28, 0.07, 0.38), 0.03);
+  float d = max(hull, -hoodCut + 0.012);
+
+  // Sleek flared side hover pontoons
+  vec3 podP = s - vec3(0.60, -0.03, -0.10);
+  podP.xy = rot2(0.20) * podP.xy;
+  float pod = max(sdRoundBox(podP, vec3(0.24, 0.105, 0.86), 0.055), s.x - (0.85 - max(0.0, p.z - 0.22) * 0.16));
+  d = smin(d, pod, 0.085);
+
+  d = smin(d, sdRoundBox(s - vec3(0.42, 0.02, -0.16), vec3(0.22, 0.075, 0.48), 0.035), 0.055);
+
+  // Sculpted tapered rear engine cowling blending into canopy
+  vec3 deckP = p - vec3(0.0, 0.165, -0.56);
+  deckP.yz = rot2(-0.08) * deckP.yz;
+  d = smin(d, sdRoundBox(deckP, vec3(0.36, 0.11, 0.50), 0.06), 0.065);
+
+  // Armored rear spoiler wing + swept struts
+  float wing = sdRoundBox(p - vec3(0.0, 0.45, -1.04), vec3(0.76, 0.022, 0.16), 0.014);
+  vec3 strutP = s - vec3(0.44, 0.31, -0.95);
+  strutP.yz = rot2(-0.38) * strutP.yz;
+  float strut = sdBox(strutP, vec3(0.028, 0.17, 0.08)) - 0.008;
+  float endPlate = sdBox(s - vec3(0.77, 0.46, -1.04), vec3(0.020, 0.11, 0.23)) - 0.008;
+  d = min(d, min(wing, min(strut, endPlate)));
+
+  // 14 razor-sharp metallic spikes
+  d = min(d, sdTaperCap(s, vec3(0.26, -0.01, 1.08), vec3(0.35, 0.05, 1.54), 0.038, 0.004));
+  d = min(d, sdTaperCap(s, vec3(0.66, 0.02, 0.58), vec3(0.96, 0.21, 0.74), 0.040, 0.004));
+  d = min(d, sdTaperCap(s, vec3(0.78, 0.02, 0.10), vec3(1.15, 0.24, 0.06), 0.042, 0.004));
+  d = min(d, sdTaperCap(s, vec3(0.78, 0.04, -0.36), vec3(1.18, 0.30, -0.50), 0.042, 0.004));
+  d = min(d, sdTaperCap(s, vec3(0.74, 0.07, -0.78), vec3(1.08, 0.36, -1.08), 0.038, 0.004));
+  d = min(d, sdTaperCap(s, vec3(0.76, 0.52, -0.98), vec3(0.93, 0.76, -1.29), 0.030, 0.004));
+  d = min(d, sdTaperCap(p, vec3(0.0, 0.28, -0.36), vec3(0.0, 0.55, -0.58), 0.034, 0.004));
+  d = min(d, sdTaperCap(p, vec3(0.0, 0.26, -0.68), vec3(0.0, 0.49, -0.94), 0.030, 0.004));
+
+  // Front armored bumper bar
+  d = min(d, sdCapsule(s, vec3(0.0, -0.03, 1.20), vec3(0.56, -0.02, 0.96), 0.038));
+
+  // Sleek low-slung fighter-jet glass canopy (mat 5.0)
+  vec3 canP = p - vec3(0.0, 0.145, 0.04);
+  canP.yz = rot2(0.24) * canP.yz;
+  float canopy = sdRoundBox(canP, vec3(0.28, 0.105, 0.54), 0.095);
+  canopy = max(canopy, -p.y + 0.085);
+  canopy = max(canopy, p.y - (0.285 - max(0.0, p.z - 0.05) * 0.28));
+  if (canopy < d) { d = canopy; mat = 5.0; }
+
+  // Rear twin turbine nozzles (mat 7.0)
+  vec3 nozP = s - vec3(0.27, 0.08, -1.14);
+  nozP.yz = rot2(1.5708) * nozP.yz;
+  float nozzle = max(sdCylinderY(nozP, 0.16, 0.13), -sdCylinderY(nozP - vec3(0.0, -0.06, 0.0), 0.14, 0.092));
+  if (nozzle < d) { d = nozzle; mat = 7.0; }
+
+  // Emissive thruster core, repulsor rings & crisp front slit headlights (mat 9.0)
+  vec3 coreP = s - vec3(0.27, 0.08, -1.20);
+  coreP.yz = rot2(1.5708) * coreP.yz;
+  float glow = min(sdCylinderY(coreP, 0.04, 0.085), sdCylinderY(s - vec3(0.60, -0.145, -0.08), 0.022, 0.17));
+  glow = min(glow, sdRoundBox(s - vec3(0.32, 0.005, 1.12), vec3(0.11, 0.016, 0.025), 0.008));
+  if (isBurning > 0.5) {
+    glow = min(glow, sdRoundBox(p - vec3(-0.22, 0.23, -0.54), vec3(0.15, 0.048, 0.22), 0.025));
+  }
+  if (glow < d) { d = glow; mat = 9.0; }
+
+  return vec2(d, mat);
+}
+
+// Solid billowing backlit crimson race flag (exact exterior bounding distance prevents any slicing!)
+vec2 sdRaceFlag(vec3 p) {
+  vec3 fp = p - vec3(0.18, -0.05, -2.55);
+  float pole = sdCapsule(fp, vec3(0.0, -0.3, 0.0), vec3(0.12, 3.85, 0.0), 0.044);
+  float finial = length(fp - vec3(0.12, 3.92, 0.0)) - 0.08;
+  float d = min(pole, finial);
+  float mat = 7.0;
+
+  // Exterior bounding box around the entire waving flag banner
+  float flagBound = sdBox(fp - vec3(1.06, 3.12, 0.0), vec3(1.02, 0.62, 0.24));
+  if (flagBound > 0.06) {
+    // Guarantees ray steps gently up to the flag before entering inner wave SDF!
+    return vec2(min(d, flagBound + 0.02), mat);
+  }
+
+  float u = clamp((fp.x - 0.10) / 1.98, 0.0, 1.0);
+  float v = (fp.y - 3.12) / 0.56;
+  float wave = (sin(u * 5.2 - uTime * 4.4 + v * 0.65) * 0.085
+              + sin(u * 9.8 - uTime * 7.2 - v * 1.0) * 0.028) * (0.08 + u * 0.92);
+  float halfH = mix(0.57, 0.43, u * 0.78);
+  float flagY = fp.y - 3.12 - 0.05 * sin(u * 2.6 - uTime * 3.0) * u;
+  float notch = smoothstep(0.76, 1.0, u) * (1.0 - smoothstep(0.0, 0.40, abs(v))) * 0.28;
+  float cloth = max(abs(fp.z - wave) - 0.042, max(abs(flagY) - halfH, max(-fp.x + 0.09, fp.x - (2.06 - notch))));
+  cloth *= 0.62;
+  if (cloth < d) { d = cloth; mat = 6.0; }
+  return vec2(d, mat);
+}
+
+// -----------------------------------------------------------------------------
+// Boulders & sunken rocks (framing wide open water reflection!)
+// -----------------------------------------------------------------------------
+float sdBoulder(vec3 p, vec3 pos, vec3 rad, vec3 rot, float seed) {
+  vec3 q = p - pos;
+  float mr = max(rad.x, max(rad.y, rad.z));
+  float ql = dot(q, q);
+  if (ql > (mr + 0.85) * (mr + 0.85)) return sqrt(ql) - mr;
+  q.xz = rot2(rot.x) * q.xz;
+  q.xy = rot2(rot.y) * q.xy;
+  q.yz = rot2(rot.z) * q.yz;
+  float minr = min(rad.x, min(rad.y, rad.z));
+  float d = length(q / rad) * minr - minr;
+  float facet = sin(q.x * 3.1 + seed) * sin(q.y * 2.7 - seed * 0.7) * cos(q.z * 2.5 + seed * 1.3);
+  return d * 0.78 + facet * 0.07 * minr;
+}
+
+vec2 sdRocks(vec3 p) {
+  if (abs(p.x) > 7.2 || p.z < -5.2 || p.z > 5.8 || p.y > 2.2) return vec2(1e5, 3.0);
+  float d = 1e6;
+  float mat = 3.0;
+
+  if (abs(p.x) > 2.4) {
+    // Framed left & right cracked canyon boulders (clear of bottom corners & car reflections!)
+    d = min(d, sdBoulder(p, vec3(-4.05, 0.36, 2.05), vec3(0.95, 0.66, 0.82), vec3(0.4, 0.2, 0.1), 1.1));
+    d = min(d, sdBoulder(p, vec3(-4.65, 0.18, 1.05), vec3(0.55, 0.42, 0.56), vec3(1.1, -0.3, 0.2), 3.7));
+    d = min(d, sdBoulder(p, vec3(3.95, 0.34, 1.65), vec3(0.86, 0.60, 0.76), vec3(-0.7, 0.25, -0.15), 2.3));
+    d = min(d, sdBoulder(p, vec3(4.55, 0.64, -0.15), vec3(1.08, 0.82, 0.92), vec3(0.2, -0.2, 0.35), 4.9));
+    d = min(d, sdBoulder(p, vec3(-4.55, 0.58, -2.55), vec3(1.16, 0.80, 0.98), vec3(0.6, 0.1, -0.2), 6.2));
+    d = min(d, sdBoulder(p, vec3(4.15, 0.48, -3.45), vec3(1.02, 0.68, 0.90), vec3(-0.4, 0.15, 0.2), 7.8));
+    d = min(d, sdBoulder(p, vec3(-3.25, 0.12, -2.95), vec3(0.62, 0.40, 0.56), vec3(0.9, -0.1, 0.1), 5.1));
+  }
+
+  // Sunken river stones glistening with animated caustics in foreground oasis pool
+  if (p.y < 0.20 && p.z > 0.6 && p.z < 5.0 && abs(p.x) < 3.6) {
+    float sr = 1e6;
+    sr = min(sr, sdBoulder(p, vec3(0.95, -0.25, 3.25), vec3(0.56, 0.22, 0.44), vec3(0.3, 0.1, 0.05), 9.4));
+    sr = min(sr, sdBoulder(p, vec3(1.98, -0.24, 2.55), vec3(0.50, 0.20, 0.40), vec3(-0.5, 0.08, -0.06), 11.2));
+    sr = min(sr, sdBoulder(p, vec3(-0.52, -0.27, 3.85), vec3(0.60, 0.21, 0.46), vec3(0.8, -0.05, 0.08), 12.7));
+    sr = min(sr, sdBoulder(p, vec3(0.12, -0.22, 2.05), vec3(0.44, 0.17, 0.36), vec3(0.2, 0.05, 0.02), 14.3));
+    sr = min(sr, sdBoulder(p, vec3(2.45, -0.20, 1.35), vec3(0.46, 0.18, 0.36), vec3(-0.2, 0.1, 0.04), 15.8));
+    sr = min(sr, sdBoulder(p, vec3(-1.45, -0.22, 2.95), vec3(0.48, 0.18, 0.38), vec3(0.4, -0.06, 0.02), 17.1));
+    if (sr < d) { d = sr; mat = 8.0; }
+  }
+  return vec2(d, mat);
+}
+
+// -----------------------------------------------------------------------------
+// Master SDF map(p) -> vec2(dist, matID)
+// -----------------------------------------------------------------------------
+vec2 map(vec3 p) {
+  float th = (p.y - terrainHeight(p.xz)) * 0.72;
+  vec2 res = vec2(th, 1.0);
+
+  if (p.z < -11.5) {
+    float cd = canyonSDF(p);
+    if (cd < res.x) res = vec2(cd, 2.0);
+  }
+
+  vec2 rk = sdRocks(p);
+  if (rk.x < res.x) res = rk;
+
+  vec3 ca = p - carAPos();
+  if (dot(ca, ca) < 3.6) {
+    vec2 rA = sdSpikeCar(toCarA(p), 1.0);
+    if (rA.x < res.x) res = rA;
+  } else {
+    float bd = length(ca) - 1.72;
+    if (bd < res.x) res = vec2(bd, 4.0);
+  }
+
+  vec3 cb = p - carBPos();
+  if (dot(cb, cb) < 3.6) {
+    vec2 rB = sdSpikeCar(toCarB(p), 0.0);
+    if (rB.x < res.x) res = rB;
+  } else {
+    float bd = length(cb) - 1.72;
+    if (bd < res.x) res = vec2(bd, 4.0);
+  }
+
+  vec2 fl = sdRaceFlag(p);
+  if (fl.x < res.x) res = fl;
+
+  return res;
+}
+
+// -----------------------------------------------------------------------------
+// Normals, Soft Directional Shadows, Ambient Occlusion
+// -----------------------------------------------------------------------------
+vec3 calcNormal(vec3 p) {
+  const vec2 e = vec2(0.0032, -0.0032);
+  return normalize(
+    e.xyy * map(p + e.xyy).x +
+    e.yyx * map(p + e.yyx).x +
+    e.yxy * map(p + e.yxy).x +
+    e.xxx * map(p + e.xxx).x
+  );
+}
+
+// Analytical water wave normal
+vec3 waterNormal(vec2 p) {
+  float t = uTime * 1.45;
+  float nx = 0.0, nz = 0.0;
+  vec2 d1 = vec2(0.85, 0.52);
+  vec2 d2 = vec2(-0.42, 0.90);
+  vec2 d3 = vec2(0.18, -0.98);
+  float w1 = cos(dot(p, d1) * 4.2 + t * 1.35) * 0.011;
+  float w2 = cos(dot(p, d2) * 7.6 - t * 1.85) * 0.007;
+  float w3 = cos(dot(p, d3) * 11.4 + t * 2.35) * 0.004;
+  nx += d1.x * w1 + d2.x * w2 + d3.x * w3;
+  nz += d1.y * w1 + d2.y * w2 + d3.y * w3;
+
+  vec2 cA = p - carAPos().xz;
+  float rA = length(cA);
+  float rwA = cos(rA * 10.5 - t * 4.2) * exp(-rA * 0.72) * 0.020;
+  nx += (cA.x / (rA + 0.08)) * rwA;
+  nz += (cA.y / (rA + 0.08)) * rwA;
+
+  vec2 cB = p - carBPos().xz;
+  float rB = length(cB);
+  float rwB = cos(rB * 10.5 - t * 4.0) * exp(-rB * 0.72) * 0.018;
+  nx += (cB.x / (rB + 0.08)) * rwB;
+  nz += (cB.y / (rB + 0.08)) * rwB;
+
+  return normalize(vec3(-nx, 1.0, -nz));
+}
+
+// Soft directional penumbra shadows
+float softShadow(vec3 ro, vec3 rd, float mint, float maxt, float k) {
+  float res = 1.0;
+  float t = mint;
+  for (int i = 0; i < 18; i++) {
+    float h = map(ro + rd * t).x;
+    if (h < 0.004) return 0.0;
+    res = min(res, k * h / t);
+    t += clamp(h, 0.06, 0.65);
+    if (t > maxt) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+
+// 4-tap SDF ambient occlusion
+float calcAO(vec3 p, vec3 n) {
+  float occ = 0.0;
+  float sca = 1.0;
+  for (int i = 1; i <= 4; i++) {
+    float h = 0.055 + 0.17 * float(i);
+    float d = map(p + n * h).x;
+    occ += (h - d) * sca;
+    sca *= 0.65;
+  }
+  return clamp(1.0 - 2.3 * occ, 0.08, 1.0);
+}
+
+// Smooth organic sandstone crack normal perturbation (clamped to prevent white sparkle flips)
+vec3 applyNormalCracks(vec3 p, vec3 n, float scale, float strength) {
+  vec2 uv1 = p.xz * scale + p.y * 0.55;
+  vec2 uv2 = p.xy * scale * 1.15 - p.z * 0.45;
+  vec2 uv = mix(uv1, uv2, smoothstep(0.35, 0.75, 1.0 - abs(n.y)));
+  float eps = 0.028;
+  float f0 = smoothstep(0.0, 0.14, fastCrack(uv)) - 0.14 * vnoise2(uv * 3.4);
+  float fx = smoothstep(0.0, 0.14, fastCrack(uv + vec2(eps, 0.0))) - 0.14 * vnoise2((uv + vec2(eps, 0.0)) * 3.4);
+  float fy = smoothstep(0.0, 0.14, fastCrack(uv + vec2(0.0, eps))) - 0.14 * vnoise2((uv + vec2(0.0, eps)) * 3.4);
+  vec2 g = clamp(vec2(fx - f0, fy - f0) * strength, vec2(-0.62), vec2(0.62));
+  vec3 t = normalize(abs(n.y) > 0.9 ? cross(n, vec3(1,0,0)) : cross(n, vec3(0,1,0)));
+  vec3 b = cross(n, t);
+  vec3 perturbed = normalize(n - t * g.x - b * g.y);
+  return normalize(mix(n, perturbed, smoothstep(0.05, 0.35, dot(perturbed, n))));
+}
+
+// -----------------------------------------------------------------------------
+// PBR BRDF helpers (GGX + Schlick Fresnel)
+// -----------------------------------------------------------------------------
+float D_GGX(float NdotH, float rough) {
+  float a = rough * rough;
+  float a2 = a * a;
+  float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
+  return a2 / max(3.14159265 * denom * denom, 0.0001);
+}
+
+float G_Schlick(float NdotV, float rough) {
+  float r = rough + 1.0;
+  float k = (r * r) * 0.125;
+  return NdotV / (NdotV * (1.0 - k) + k);
+}
+
+// -----------------------------------------------------------------------------
+// Sky dome (rich cobalt-teal desert zenith + glowing golden horizon + sun disc)
+// -----------------------------------------------------------------------------
+vec3 evalSky(vec3 rd) {
+  float sunAmt = max(dot(rd, SUN_DIR), 0.0);
+  float elev = clamp(rd.y, 0.0, 1.0);
+
+  vec3 zenith  = vec3(0.05, 0.18, 0.44);
+  vec3 midSky  = vec3(0.24, 0.46, 0.72);
+  vec3 horizon = vec3(1.18, 0.62, 0.28);
+
+  vec3 sky = mix(horizon, midSky, pow(elev, 0.34));
+  sky = mix(sky, zenith, smoothstep(0.14, 0.62, elev));
+
+  // Warm sunlit cirrus clouds drifting across the wide canyon sky
+  if (uNoise > 0.5 && rd.y > 0.025) {
+    vec2 cp = rd.xz / (rd.y + 0.16) * 0.68 + vec2(uTime * 0.009, 0.0);
+    float cl = smoothstep(0.42, 0.76, fbm2(cp));
+    vec3 clCol = mix(vec3(0.92, 0.68, 0.52), vec3(1.65, 0.96, 0.52), pow(sunAmt, 2.0));
+    sky = mix(sky, clCol, cl * 0.34 * smoothstep(0.025, 0.18, rd.y) * (1.0 - smoothstep(0.68, 0.98, elev)));
+  }
+
+  // Solar aureole glow
+  sky += vec3(1.15, 0.56, 0.18) * pow(sunAmt, 14.0) * 0.42;
+  sky += vec3(2.40, 1.32, 0.52) * pow(sunAmt, 110.0) * 0.85;
+
+  // Blazing HDR sun disc (triggers gorgeous bloom & ACES highlight rolloff!)
+  float sunDisc = smoothstep(0.9986, 0.99945, sunAmt);
+  float sunHDR = uBloom > 0.5 ? 11.5 : 1.0;
+  sky += vec3(1.0, 0.88, 0.62) * sunDisc * sunHDR;
+
+  return sky;
+}
+
+// -----------------------------------------------------------------------------
+// Jagged racing-streaked Fire Plume behind Car A (Left burning car!)
+// Looks like molded glossy plastic flames when Bloom=0,
+// explodes into turbulent incandescent HDR fire when Bloom=1!
+// -----------------------------------------------------------------------------
+vec4 traceFire(vec3 ro, vec3 rd, float maxDist) {
+  vec3 origin = carAPos() + vec3(-0.68, 0.20, -0.52);
+  vec3 axis = normalize(vec3(-0.91, 0.27, -0.31)); // streaks dynamically back-left!
+
+  vec3 center = origin + axis * 0.95;
+  vec3 oc = ro - center;
+  float b = dot(oc, rd);
+  float c = dot(oc, oc) - 2.05 * 2.05;
+  float disc = b * b - c;
+  if (disc < 0.0) return vec4(0.0);
+
+  float sq = sqrt(disc);
+  float t0 = max(0.0, -b - sq);
+  float t1 = min(maxDist, -b + sq);
+  if (t0 >= t1) return vec4(0.0);
+
+  const int STEPS = 20;
+  float dt = (t1 - t0) / float(STEPS);
+  float t = t0 + dt * (0.2 + 0.55 * hash12(gl_FragCoord.xy + fract(uTime)));
+
+  vec3 accCol = vec3(0.0);
+  float accA = 0.0;
+
+  for (int i = 0; i < STEPS; i++) {
+    vec3 p = ro + rd * t;
+    vec3 rel = p - origin;
+    float along = dot(rel, axis);
+    vec3 perp = rel - axis * along;
+
+    float u = along / 2.35;
+    if (u > -0.15 && u < 1.12) {
+      // Tapered swirling flame wake curving gracefully upward at the tips
+      perp.y -= pow(max(0.0, along), 1.6) * 0.24;
+      float angle = atan(perp.y, perp.z);
+      float tongues = sin(angle * 4.0 + along * 3.8 - uTime * 9.5) * 0.22
+                    + sin(angle * 7.0 - along * 6.2 - uTime * 13.0) * 0.11;
+      float rad = length(perp);
+
+      float baseW = mix(0.24, 0.48, smoothstep(-0.1, 0.34, u)) * pow(max(0.0, 1.0 - max(0.0, u - 0.18) / 0.94), 0.72);
+      float width = max(0.015, baseW * (1.0 + tongues * (0.35 + u * 0.85)));
+      float shape = 1.0 - smoothstep(width * 0.12, width, rad);
+
+      if (uBloom < 0.5) {
+        // Molded glossy "plastic fire" look: crisp hard edge, smooth shiny highlights, clamped <= 1.0!
+        float nPl = vnoise3(p * 2.9 - axis * uTime * 5.2);
+        float dens = smoothstep(0.28, 0.36, shape * (0.85 + 0.38 * nPl)) * (1.0 - smoothstep(0.88, 1.06, u));
+        if (dens > 0.05) {
+          float heat = clamp((1.0 - u * 0.76) * shape * 1.4, 0.0, 1.0);
+          vec3 col = mix(vec3(0.84, 0.17, 0.03), vec3(0.98, 0.68, 0.10), smoothstep(0.18, 0.72, heat));
+          vec3 pseudoN = normalize(perp + vec3(0.0, 0.4, 0.35));
+          float fakeSpec = pow(max(dot(reflect(rd, pseudoN), SUN_DIR), 0.0), 14.0) * 0.42;
+          col = clamp(col + fakeSpec, 0.0, 0.97);
+          float a = clamp(dens * 0.88, 0.0, 0.99);
+          accCol += (1.0 - accA) * col * a;
+          accA += (1.0 - accA) * a;
+        }
+      } else {
+        // Incandescent roaring HDR fire with swirling turbulence & glowing core!
+        vec3 fp = p * 3.1 - axis * (uTime * 9.5) - vec3(0.0, uTime * 2.8, 0.0);
+        float turb = fbm3(fp) * 0.78 + vnoise3(fp * 2.25 + 4.1) * 0.32;
+        float dens = clamp((shape * 1.42 + (turb - 0.50) * 0.96) * smoothstep(-0.14, 0.10, u) * (1.0 - smoothstep(0.48, 1.08, u)), 0.0, 1.0);
+        if (dens > 0.02) {
+          float core = clamp((1.0 - u * 0.86) * (1.0 - rad / (width + 0.06)) * 1.55 + (turb - 0.45) * 0.52, 0.0, 1.38);
+          vec3 fireCol = mix(vec3(0.50, 0.05, 0.01), vec3(3.1, 0.54, 0.04), smoothstep(0.08, 0.44, core));
+          fireCol = mix(fireCol, vec3(8.2, 3.0, 0.42), smoothstep(0.42, 0.78, core));
+          fireCol = mix(fireCol, vec3(14.5, 11.2, 7.2), smoothstep(0.76, 1.18, core));
+          // Dark trailing desert soot wisps
+          float smoke = smoothstep(0.58, 1.06, u) * (1.0 - smoothstep(0.20, 0.58, core)) * 0.72;
+          fireCol = mix(fireCol, vec3(0.09, 0.065, 0.06), smoke);
+
+          float a = dens * dt * 2.8;
+          accCol += (1.0 - accA) * fireCol * a;
+          accA += (1.0 - accA) * a;
+        }
+      }
+      if (accA > 0.96) break;
+    }
+    t += dt;
+  }
+
+  // Hot glowing ember sparks streaking backward with the flame
+  for (int i = 0; i < 10; i++) {
+    float fi = float(i);
+    float life = fract(uTime * (1.05 + fi * 0.09) + fi * 0.37);
+    vec3 spPos = origin + axis * (0.35 + life * 2.95)
+      + vec3(sin(fi * 4.1 + life * 6.0) * 0.45,
+             sin(fi * 7.3 + life * 5.0) * 0.28 + life * 0.42,
+             cos(fi * 3.7 + life * 4.5) * 0.38);
+    vec3 toP = spPos - ro;
+    float proj = dot(toP, rd);
+    if (proj > 0.0 && proj < maxDist) {
+      float dSp = length(toP - rd * proj);
+      float glow = exp(-dSp * dSp * 2200.0) * (1.0 - life);
+      vec3 spCol = uBloom > 0.5 ? vec3(10.5, 4.4, 0.85) : vec3(0.98, 0.56, 0.14);
+      accCol += spCol * glow * (uBloom > 0.5 ? 1.35 : 0.45);
+    }
+  }
+
+  return vec4(accCol, clamp(accA, 0.0, 1.0));
+}
+
+// -----------------------------------------------------------------------------
+// Material & Surface Shading
+// -----------------------------------------------------------------------------
+vec3 shadeSurface(vec3 p, vec3 n, vec3 rd, float mat, float dist, float isUnderwater, float isRefl) {
+  vec3 v = -rd;
+  vec3 col = vec3(0.85, 0.42, 0.12); // Base flat orange
+  float rough = 0.55;
+  float metal = 0.0;
+  vec3 emit = vec3(0.0);
+
+  // Material properties
+  if (mat < 1.5) {
+    // --- DESERT SAND (Step 1: Procedural Noise) ---
+    col = vec3(0.78, 0.36, 0.11); // Flat orange!
+    rough = 0.88;
+    if (uNoise > 0.5) {
+      vec2 sp = p.xz;
+      float duneFbm = fbm2(sp * 0.45);
+      float ripple = sin(sp.x * 5.8 + sp.y * 4.1 + duneFbm * 4.8) * 0.5 + 0.5;
+      float grain = hash12(floor(sp * 64.0));
+      // Warm sunlit terracotta sand with pale ochre crests & darker troughs
+      vec3 sandDark = vec3(0.56, 0.25, 0.09);
+      vec3 sandLight = vec3(0.92, 0.54, 0.22);
+      col = mix(sandDark, sandLight, clamp(duneFbm * 0.68 + ripple * 0.32, 0.0, 1.0));
+      // Subtle mineral quartz sand sparkle
+      col += vec3(0.22, 0.16, 0.09) * smoothstep(0.92, 1.0, grain) * 0.35;
+      // Wet darkened shoreline band right along water edge y=0.0
+      float wet = 1.0 - smoothstep(0.0, 0.22, p.y);
+      col *= mix(1.0, 0.52, wet);
+      rough = mix(0.86, 0.24, wet);
+      // Perturb sand normal with wind ripples!
+      float rdx = cos(sp.x * 5.8 + sp.y * 4.1 + duneFbm * 4.8) * 0.085;
+      n = normalize(n + vec3(rdx, 0.0, rdx * 0.72));
+    }
+  } else if (mat < 2.5) {
+    // --- MESA CANYON CLIFFS (Step 1 + Step 2) ---
+    col = vec3(0.68, 0.31, 0.12);
+    rough = 0.90;
+    if (uNoise > 0.5) {
+      float strata = fbm2(vec2(p.y * 2.2, p.x * 0.14 + p.z * 0.14));
+      float band = sin(p.y * 3.8 + fbm2(p.xz * 0.22) * 5.5) * 0.5 + 0.5;
+      col = mix(vec3(0.36, 0.16, 0.08), vec3(0.76, 0.38, 0.18), strata * 0.62 + band * 0.38);
+      col = mix(col, vec3(0.58, 0.24, 0.12), smoothstep(0.62, 0.85, band) * 0.45);
+    }
+    if (uNormalMap > 0.5) {
+      n = applyNormalCracks(p, n, 0.42, 1.65);
+    }
+  } else if (mat < 3.5 || (mat > 7.5 && mat < 8.5)) {
+    // --- BOULDERS (mat 3) & SUNKEN ROCKS (mat 8) (Step 2: Normal Mapping!) ---
+    bool sunken = mat > 7.5;
+    col = sunken ? vec3(0.34, 0.27, 0.20) : vec3(0.52, 0.28, 0.14);
+    rough = sunken ? 0.42 : 0.82;
+    if (uNoise > 0.5) {
+      float rn = fbm3(p * 1.9);
+      col *= mix(0.72, 1.24, rn);
+    }
+    if (uNormalMap > 0.5) {
+      float cEdge = fastCrack(p.xz * 2.1 + p.y * 1.6);
+      float crack = 1.0 - smoothstep(0.012, 0.088, cEdge);
+      col *= mix(1.0, 0.24, crack * 0.88);
+      n = applyNormalCracks(p, n, 2.1, sunken ? 1.5 : 2.1);
+      rough = mix(rough, 0.99, crack);
+    }
+  } else if (mat < 4.5) {
+    // --- SPIKED HOVER-CAR CHASSIS (Step 3: Roughness Map splits Chrome from Rust!) ---
+    vec3 lp = (p.x < 0.15) ? toCarA(p) : toCarB(p);
+    bool isCarA = p.x < 0.15;
+
+    if (uRoughnessMap < 0.5) {
+      // Uniform plastic-like semi-matte metallic paint before Roughness Map!
+      col = isCarA ? vec3(0.46, 0.44, 0.42) : vec3(0.48, 0.50, 0.52);
+      rough = 0.46;
+      metal = 0.22;
+    } else {
+      // Rich procedural armor panel mask splitting MIRROR CHROME from OXIDIZED RUST
+      float wear = fbm3(lp * 3.15 + (isCarA ? 0.0 : 12.7));
+      float scratches = vnoise3(lp * vec3(14.0, 3.2, 2.4));
+      float rustMask = smoothstep(0.46, 0.62, wear + (lp.y < 0.02 ? 0.14 : -0.06) + (scratches - 0.5) * 0.18);
+      // Keep spikes & upper fender edges razor-clean chrome!
+      float spikeTip = smoothstep(0.76, 1.02, abs(lp.x)) + smoothstep(0.40, 0.62, lp.y);
+      rustMask *= (1.0 - clamp(spikeTip * 0.85, 0.0, 0.92));
+
+      vec3 chromeCol = isCarA ? vec3(0.90, 0.86, 0.80) : vec3(0.86, 0.90, 0.95);
+      vec3 rustCol = mix(vec3(0.32, 0.11, 0.045), vec3(0.56, 0.21, 0.065), fbm3(lp * 7.5));
+
+      col = mix(chromeCol, rustCol, rustMask);
+      rough = mix(0.055, 0.86, rustMask);
+      metal = mix(0.98, 0.10, rustMask);
+
+      // Subtle heat-scorch near Car A's burning engine bay
+      if (isCarA) {
+        float scorch = exp(-length(lp - vec3(-0.28, 0.22, -0.58)) * 1.45);
+        col = mix(col, vec3(0.08, 0.06, 0.05), scorch * 0.55);
+      }
+      if (uNormalMap > 0.5 && rustMask > 0.25) {
+        n = normalize(n + vec3(fbm3(lp * 18.0) - 0.5, fbm3(lp * 18.0 + 4.1) - 0.5, fbm3(lp * 18.0 + 8.3) - 0.5) * 0.18 * rustMask);
+      }
+    }
+  } else if (mat < 5.5) {
+    // --- COCKPIT CANOPY GLASS ---
+    col = vec3(0.05, 0.08, 0.11);
+    rough = uRoughnessMap > 0.5 ? 0.04 : 0.36;
+    metal = uRoughnessMap > 0.5 ? 0.88 : 0.20;
+  } else if (mat < 6.5) {
+    // --- WAVING RACE FLAG (Step 6: Subsurface Scattering!) ---
+    vec3 fp = p - vec3(0.18, -0.05, -2.55);
+    float u = clamp((fp.x - 0.10) / 1.98, 0.0, 1.0);
+    float v = clamp((fp.y - 2.55) / 1.15, 0.0, 1.0);
+    float chk = mod(floor(u * 14.0) + floor(v * 6.0), 2.0);
+    float isCheck = 1.0 - smoothstep(0.24, 0.27, u);
+    vec3 fabric = mix(vec3(0.76, 0.08, 0.05), mix(vec3(0.06, 0.05, 0.05), vec3(0.95, 0.90, 0.80), chk), isCheck);
+    if (uNoise > 0.5) {
+      float weave = sin(u * 140.0) * sin(v * 90.0) * 0.05;
+      fabric *= 1.0 + weave - smoothstep(0.84, 1.0, u) * 0.18;
+    }
+    col = fabric;
+    rough = 0.78;
+  } else if (mat < 7.5) {
+    // --- IRON POLE & TURBINE NOZZLES ---
+    col = vec3(0.14, 0.12, 0.11);
+    rough = uRoughnessMap > 0.5 ? 0.42 : 0.55;
+    metal = 0.72;
+  } else {
+    // --- EMISSIVE THRUSTERS & REPULSOR CORES (mat 9.0) ---
+    bool isCarA = p.x < 0.15;
+    vec3 thr = isCarA ? vec3(1.0, 0.48, 0.08) : vec3(0.22, 0.78, 1.0);
+    float intensity = uBloom > 0.5 ? 8.5 : 0.95;
+    col = thr;
+    emit = thr * intensity;
+    rough = 0.2;
+  }
+
+  // Lighting setup
+  float NdotL = max(dot(n, SUN_DIR), 0.0);
+  float NdotV = max(dot(n, v), 0.001);
+  vec3 h = normalize(SUN_DIR + v);
+  float NdotH = max(dot(n, h), 0.0);
+
+  // Step 5: Soft directional shadows (grounds floating cars!)
+  float sh = 1.0;
+  if (uShadows > 0.5 && isRefl < 0.5 && isUnderwater < 0.5 && mat < 8.5) {
+    sh = softShadow(p + n * 0.025, SUN_DIR, 0.05, 16.0, 9.5);
+  }
+
+  // Step 4: Ambient occlusion darkening every gap & cavity
+  float ao = 1.0;
+  if (uAO > 0.5 && isRefl < 0.5 && isUnderwater < 0.5) {
+    ao = calcAO(p, n);
+  }
+
+  // Base PBR diffuse + specular
+  vec3 F0 = mix(vec3(0.04), col, metal);
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(h, v), 0.0), 5.0);
+  vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
+
+  float D = D_GGX(NdotH, rough);
+  float G = G_Schlick(NdotV, rough) * G_Schlick(NdotL, rough);
+  vec3 spec = (D * G * F) / max(4.0 * NdotV * NdotL + 0.001, 0.001);
+
+  vec3 sunCol = vec3(3.15, 2.25, 1.42);
+  vec3 direct = (kD * col / 3.14159265 + spec * (uBloom > 0.5 ? 1.15 : 0.45)) * sunCol * NdotL * sh;
+
+  // Sky hemisphere & warm sand bounce ambient
+  vec3 skyAmb = mix(vec3(0.55, 0.28, 0.14), vec3(0.28, 0.44, 0.68), n.y * 0.5 + 0.5);
+  vec3 ambient = kD * col * skyAmb * 0.72 * ao;
+
+  // Mirror environment reflection for chrome / glass (amplified clearly by Step 3 Roughness Map!)
+  vec3 rVec = reflect(rd, n);
+  vec3 envRefl = evalSky(rVec);
+  if (rVec.y < 0.0) {
+    envRefl = mix(vec3(0.75, 0.36, 0.13), envRefl, smoothstep(-0.35, 0.0, rVec.y));
+  }
+  float envStrength = (1.0 - rough) * (1.0 - rough) * mix(0.28, 1.15, metal);
+  vec3 Fview = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+  vec3 ibl = envRefl * Fview * envStrength * ao;
+
+  // Step 6: Subsurface Scattering lighting the backlit race flag (rich crimson-amber transmission!)
+  vec3 sssCol = vec3(0.0);
+  if (uSSS > 0.5 && mat > 5.5 && mat < 6.5) {
+    float backLit = pow(clamp(dot(rd, SUN_DIR), 0.0, 1.0), 1.8);
+    float wrap = clamp(dot(-n, SUN_DIR) * 0.6 + 0.4, 0.0, 1.0);
+    float sssIntensity = 1.95 * (0.45 + 1.25 * backLit) * (0.50 + 0.50 * wrap);
+    sssCol = mix(col * vec3(1.55, 0.36, 0.14), vec3(1.25, 0.28, 0.08), 0.22) * sssIntensity;
+  }
+
+  // Step 8: Animated Water Caustics rippling over sunken rocks & seabed!
+  vec3 caustAdd = vec3(0.0);
+  if (uCaustics > 0.5 && (isUnderwater > 0.5 || mat > 7.5)) {
+    float t = uTime * 1.65;
+    float c1 = causticCell(p.xz * 2.15 + vec2(t * 0.12, -t * 0.08), t);
+    float c2 = causticCell(p.xz * 3.15 - vec2(t * 0.09, t * 0.13) + 4.3, t * 1.25);
+    float cMask = clamp(c1 * 0.72 + c2 * 0.62, 0.0, 1.6);
+    float depthFade = exp(-max(0.0, -p.y) * 1.15);
+    caustAdd = vec3(0.75, 1.22, 1.15) * cMask * depthFade * (mat > 7.5 ? 1.95 : 1.15);
+  }
+
+  // Step 9: Fresnel Rim Light tracing every spike, blade, fender & boulder edge!
+  vec3 rimCol = vec3(0.0);
+  if (uFresnel > 0.5) {
+    float fres = pow(1.0 - NdotV, 3.6);
+    float sunWrap = smoothstep(-0.35, 0.85, dot(n, SUN_DIR)) * 0.65 + 0.35;
+    if (mat > 3.5 && mat < 5.5) {
+      rimCol = vec3(3.05, 1.82, 0.70) * fres * sunWrap * (1.28 - rough * 0.42);
+    } else if (mat > 2.5 && mat < 3.5) {
+      rimCol = vec3(1.45, 0.82, 0.34) * fres * sunWrap * 0.42;
+    } else if (mat > 5.5 && mat < 6.5) {
+      rimCol = vec3(2.4, 0.92, 0.28) * fres * 0.85;
+    }
+  }
+
+  // Local warm fire light cast onto Car A's spikes, hull & surrounding sand!
+  vec3 firePos = carAPos() + vec3(-0.78, 0.25, -0.78);
+  vec3 toFire = firePos - p;
+  float fDist2 = dot(toFire, toFire);
+  float flicker = 0.88 + 0.18 * sin(uTime * 19.0) * sin(uTime * 11.3);
+  float fAtt = flicker / (0.65 + fDist2 * 0.95);
+  vec3 fireLight = col * vec3(1.95, 0.65, 0.12) * max(dot(n, normalize(toFire)), 0.0) * fAtt * (uBloom > 0.5 ? 1.95 : 0.45);
+
+  return direct + ambient + ibl + sssCol + caustAdd + rimCol + fireLight + emit;
+}
+
+// -----------------------------------------------------------------------------
+// Volumetric desert dust fog with solar Mie god-rays (Step 10)
+// Keeps foreground cars crisp while burying distant mesas in sunlit golden dust!
+// -----------------------------------------------------------------------------
+vec3 applyVolumetricFog(vec3 col, vec3 ro, vec3 rd, float dist) {
+  if (uVolFog < 0.5) return col;
+
+  float sunDot = max(dot(rd, SUN_DIR), 0.0);
+  float g = 0.70;
+  float mie = (1.0 - g * g) / (4.0 * 3.14159265 * pow(1.0 + g * g - 2.0 * g * sunDot, 1.5));
+
+  vec3 fogBase = vec3(0.78, 0.48, 0.26);
+  vec3 fogSun  = vec3(1.85, 1.05, 0.44);
+  vec3 fogCol  = mix(fogBase, fogSun, clamp(mie * 0.34, 0.0, 1.0));
+
+  float maxD = min(dist, 50.0);
+  float dt = maxD / 8.0;
+  float optical = 0.0;
+  for (int i = 0; i < 8; i++) {
+    vec3 p = ro + rd * ((float(i) + 0.5) * dt);
+    float dFromCam = length(p - ro);
+    float hDens = exp(-max(0.0, p.y - 0.15) * 0.28);
+    // Start ramping dust AFTER the hero cars (around z=-3 / dist=10+)
+    float distRamp = smoothstep(9.5, 28.0, dFromCam);
+    optical += (0.002 + 0.056 * distRamp) * hDens * dt;
+  }
+  float transmittance = exp(-optical);
+  float rays = pow(sunDot, 6.0) * (0.16 + 0.10 * sin(rd.x * 16.0 + uTime * 0.22)) * smoothstep(10.0, 32.0, maxD);
+  return col * transmittance + fogCol * (1.0 - transmittance) + vec3(1.35, 0.76, 0.32) * rays;
+}
+
+// -----------------------------------------------------------------------------
+// Compact secondary raymarch for Planar Reflection on the water!
+// Reflects BOTH cars, the flag, boulders, cliffs, sun, AND roaring fire!
+// -----------------------------------------------------------------------------
+vec3 traceReflection(vec3 ro, vec3 rd) {
+  float t = 0.04;
+  vec2 hit = vec2(1e6, 0.0);
+  bool found = false;
+  for (int i = 0; i < 38; i++) {
+    vec3 p = ro + rd * t;
+    hit = map(p);
+    if (hit.x < 0.014 * (1.0 + t * 0.06)) { found = true; break; }
+    t += max(hit.x * 0.94, 0.06);
+    if (t > 40.0) break;
+  }
+
+  vec3 reflCol;
+  if (found) {
+    vec3 hp = ro + rd * t;
+    vec3 hn = calcNormal(hp);
+    reflCol = shadeSurface(hp, hn, rd, hit.y, t, 0.0, 1.0);
+    reflCol = applyVolumetricFog(reflCol, ro, rd, t);
+  } else {
+    reflCol = evalSky(rd);
+    reflCol = applyVolumetricFog(reflCol, ro, rd, 48.0);
+  }
+
+  // Mirror the blazing fire plume upside down in the water!
+  vec4 rFire = traceFire(ro, rd, found ? t : 25.0);
+  reflCol = reflCol * (1.0 - rFire.a) + rFire.rgb;
+  return reflCol;
+}
+
+// -----------------------------------------------------------------------------
+// Main Raymarch & Water Composite
+// -----------------------------------------------------------------------------
+void main() {
+  vec2 ndc = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+  ndc.x *= uRes.x / uRes.y;
+
+  vec3 rd = normalize(uCamMat * vec3(ndc.x * uFovScale, ndc.y * uFovScale, 1.0));
+  vec3 ro = uCamPos;
+
+  // Analytical horizontal water plane at y = 0.0
+  float tWater = 1e6;
+  if (rd.y < -0.001 && ro.y > 0.0) {
+    tWater = -ro.y / rd.y;
+  }
+
+  // Primary raymarch (adaptive min-step prevents grazing horizon rays from timing out!)
+  float t = 0.05;
+  vec2 hit = vec2(1e6, 0.0);
+  bool found = false;
+  for (int i = 0; i < 80; i++) {
+    vec3 p = ro + rd * t;
+    hit = map(p);
+    if (hit.x < 0.005 * (1.0 + t * 0.08)) { found = true; break; }
+    t += max(hit.x * 0.90, 0.024 + t * 0.008);
+    if (t > 54.0 || t > tWater + 0.08) break;
+  }
+
+  bool hitWater = (tWater > 0.0 && tWater < 45.0 && (!found || tWater <= t));
+  float sceneDist = 52.0;
+  vec3 col;
+
+  if (hitWater) {
+    vec3 wp = ro + rd * tWater;
+    if (terrainHeight(wp.xz) < 0.0) {
+      sceneDist = tWater;
+      vec3 wn = waterNormal(wp.xz);
+
+      // Refracted underwater trace down to sunken rocks & seabed!
+      vec3 refrRd = refract(rd, wn, 1.0 / 1.333);
+      float ut = 0.03;
+      vec2 uhit = vec2(1e6, 1.0);
+      bool ufound = false;
+      for (int i = 0; i < 14; i++) {
+        vec3 up = wp + refrRd * ut;
+        uhit = map(up);
+        if (uhit.x < 0.015) { ufound = true; break; }
+        ut += max(uhit.x * 0.95, 0.045);
+        if (ut > 3.2) break;
+      }
+
+      vec3 bedCol = vec3(0.08, 0.24, 0.26);
+      if (ufound) {
+        vec3 bp = wp + refrRd * ut;
+        vec3 bn = calcNormal(bp);
+        bedCol = shadeSurface(bp, bn, refrRd, uhit.y, ut, 1.0, 0.0);
+      }
+      // Subtle turquoise desert oasis water absorption
+      float wDepth = clamp(ut, 0.0, 2.2);
+      vec3 absorb = exp(-vec3(1.45, 0.42, 0.36) * wDepth * 1.15);
+      vec3 underCol = mix(vec3(0.05, 0.19, 0.22), bedCol * absorb, 0.88);
+
+      // Fresnel water balance: steep foreground reveals sunken caustics rocks;
+      // grazing midground mirrors BOTH cars, flag, cliffs, sun, and fire!
+      float wNdotV = max(dot(wn, -rd), 0.0);
+      float wFres = 0.04 + 0.96 * pow(1.0 - wNdotV, 4.0);
+
+      if (uReflection > 0.5) {
+        vec3 rRd = reflect(rd, wn);
+        rRd.y = max(rRd.y, 0.008);
+        vec3 reflCol = traceReflection(wp + wn * 0.02, normalize(rRd));
+        // Boost reflection cleanly in midground ("gives you the race twice!")
+        // while keeping steep foreground transparent enough for caustics on sunken rocks!
+        float reflMix = clamp(mix(0.32, 0.92, pow(1.0 - wNdotV, 1.75)), 0.24, 0.94);
+        col = mix(underCol, reflCol, reflMix);
+        // Tiny sunlit glint sparkle along ripples
+        float sp = pow(max(dot(rRd, SUN_DIR), 0.0), 180.0);
+        col += vec3(3.6, 2.4, 1.1) * sp * (uBloom > 0.5 ? 1.4 : 0.45);
+      } else {
+        // Without Planar Reflection: flat translucent greenish-teal oasis water
+        col = mix(underCol, vec3(0.14, 0.34, 0.36), clamp(wFres * 0.42, 0.10, 0.38));
+      }
+
+      // Soft foam rim right where water meets sand & boulders
+      float shore = -terrainHeight(wp.xz);
+      float foam = (1.0 - smoothstep(0.0, 0.065, shore)) * (uNoise > 0.5 ? 0.55 : 0.18);
+      col = mix(col, vec3(0.92, 0.84, 0.72), foam * 0.45);
+    } else {
+      hitWater = false;
+    }
+  }
+
+  if (!hitWater) {
+    if (found) {
+      vec3 hp = ro + rd * t;
+      vec3 hn = calcNormal(hp);
+      sceneDist = t;
+      col = shadeSurface(hp, hn, rd, hit.y, t, 0.0, 0.0);
+    } else {
+      col = evalSky(rd);
+      sceneDist = 52.0;
+    }
+  }
+
+  // Apply volumetric desert dust fog (buries distant cliffs in sunlit haze!)
+  col = applyVolumetricFog(col, ro, rd, sceneDist);
+
+  // Add foreground roaring volumetric fire plume behind left car (Car A)
+  vec4 fire = traceFire(ro, rd, sceneDist);
+  col = col * (1.0 - fire.a) + fire.rgb;
+
+  // Prevent NaN / negative HDR spikes
+  col = max(col, vec3(0.0));
+
+  // If RGBA8 fallback, softly pack HDR into [0..1] using reversible Reinhard-like curve
+  if (uEncodePacked > 0.5) {
+    col = col / (vec3(1.0) + col * 0.35);
+  }
+  fragColor = vec4(col, 1.0);
+}`;
+
+  const BRIGHT_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform float uEncodePacked;
+
+vec3 readHDR(vec2 uv) {
+  vec3 c = texture(uTex, uv).rgb;
+  if (uEncodePacked > 0.5) {
+    c = c / max(vec3(0.05), vec3(1.0) - c * 0.35);
+  }
+  return max(c, vec3(0.0));
+}
+
+void main() {
+  vec3 c = readHDR(vUv);
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  // Soft-knee HDR bright pass threshold around 1.05
+  float thresh = 0.95;
+  float knee = 0.65;
+  float soft = clamp(lum - thresh + knee, 0.0, 2.0 * knee);
+  soft = (soft * soft) / (4.0 * knee + 0.0001);
+  float contrib = max(soft, lum - thresh) / max(lum, 0.0001);
+  vec3 bright = c * clamp(contrib, 0.0, 1.0);
+  // Prevent fireflies dominating entire screen
+  bright = min(bright, vec3(14.0));
+  if (uEncodePacked > 0.5) {
+    bright = bright / (vec3(1.0) + bright * 0.35);
+  }
+  fragColor = vec4(bright, 1.0);
+}`;
+
+  const BLUR_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uDir;
+
+void main() {
+  // Smooth 9-tap separable Gaussian kernel
+  vec3 sum = texture(uTex, vUv).rgb * 0.227027;
+  sum += texture(uTex, vUv + uDir * 1.384615).rgb * 0.316216;
+  sum += texture(uTex, vUv - uDir * 1.384615).rgb * 0.316216;
+  sum += texture(uTex, vUv + uDir * 3.230769).rgb * 0.070270;
+  sum += texture(uTex, vUv - uDir * 3.230769).rgb * 0.070270;
+  fragColor = vec4(sum, 1.0);
+}`;
+
+  const COMPOSITE_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uScene;
+uniform sampler2D uSceneBase;
+uniform sampler2D uBloom0;
+uniform sampler2D uBloom1;
+uniform sampler2D uBloom2;
+uniform sampler2D uBloom3;
+uniform float uBloom;
+uniform float uACES;
+uniform float uSplit;
+uniform float uSplitPos;
+uniform float uEncodePacked;
+uniform float uTime;
+
+vec3 decodeHDR(vec3 c) {
+  if (uEncodePacked > 0.5) {
+    return c / max(vec3(0.04), vec3(1.0) - c * 0.35);
+  }
+  return max(c, vec3(0.0));
+}
+
+// ACES Filmic Tone Mapping (Stephen Hill RRT+ODT fitted curve)
+vec3 acesRRTAndODTFit(vec3 v) {
+  vec3 a = v * (v + 0.0245786) - 0.000090537;
+  vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081;
+  return a / b;
+}
+
+vec3 acesFilmic(vec3 color) {
+  const mat3 ACESInputMat = mat3(
+    0.59719, 0.07600, 0.02840,
+    0.35458, 0.90834, 0.13383,
+    0.04823, 0.01566, 0.83777
+  );
+  const mat3 ACESOutputMat = mat3(
+     1.60475, -0.10208, -0.00327,
+    -0.53108,  1.10813, -0.07276,
+    -0.07367, -0.00605,  1.07602
+  );
+  color = ACESInputMat * (color * 0.72);
+  color = acesRRTAndODTFit(color);
+  color = ACESOutputMat * color;
+  return clamp(color, 0.0, 1.0);
+}
+
+vec3 toSRGB(vec3 c) {
+  return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+void main() {
+  bool isBaseSide = (uSplit > 0.5 && vUv.x < uSplitPos);
+
+  vec3 col;
+  if (isBaseSide) {
+    col = decodeHDR(texture(uSceneBase, vUv).rgb);
+    // Raw un-bloomed, un-tonemapped base look
+    col = toSRGB(clamp(col, 0.0, 1.0));
+  } else {
+    col = decodeHDR(texture(uScene, vUv).rgb);
+
+    if (uBloom > 0.5) {
+      vec3 b0 = decodeHDR(texture(uBloom0, vUv).rgb);
+      vec3 b1 = decodeHDR(texture(uBloom1, vUv).rgb);
+      vec3 b2 = decodeHDR(texture(uBloom2, vUv).rgb);
+      vec3 b3 = decodeHDR(texture(uBloom3, vUv).rgb);
+      // Multi-scale silky additive bloom halo with warm atmospheric tint
+      vec3 bloom = b0 * 0.34 + b1 * 0.30 + b2 * 0.24 + b3 * 0.18;
+      col += bloom * vec3(1.08, 0.90, 0.76) * 0.42;
+    }
+
+    if (uACES > 0.5) {
+      col = acesFilmic(col);
+      // Subtle filmic vignette & gentle cinema grain
+      vec2 q = vUv - 0.5;
+      float vig = 1.0 - dot(q, q) * 0.42;
+      col *= clamp(vig, 0.72, 1.0);
+      col = toSRGB(col);
+      col += (hash(vUv * 1200.0 + fract(uTime)) - 0.5) * 0.014;
+    } else {
+      // Naive linear clipping — highlights blow out flat yellow/white!
+      col = toSRGB(clamp(col, 0.0, 1.0));
+    }
+  }
+
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+  // ---------------------------------------------------------------------------
+  // Compile & Link helpers
+  // ---------------------------------------------------------------------------
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+      throw new Error('Shader compile failed: ' + gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error(gl.getProgramInfoLog(p));
+      throw new Error('Program link failed: ' + gl.getProgramInfoLog(p));
+    }
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return p;
+  }
+
+  let progScene, progBright, progBlur, progComp;
+  try {
+    progScene = createProgram(FULLSCREEN_VERT, SCENE_FRAG);
+    progBright = createProgram(FULLSCREEN_VERT, BRIGHT_FRAG);
+    progBlur = createProgram(FULLSCREEN_VERT, BLUR_FRAG);
+    progComp = createProgram(FULLSCREEN_VERT, COMPOSITE_FRAG);
+  } catch (err) {
+    document.getElementById('webgl-error').classList.remove('hidden');
+    document.getElementById('webgl-error-msg').textContent = err.message;
+    return;
+  }
+
+  // Fullscreen triangle VAO
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1,  3, -1,  -1, 3
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  // Uniform location caches
+  function getUniforms(prog, names) {
+    const map = {};
+    for (const n of names) map[n] = gl.getUniformLocation(prog, n);
+    return map;
+  }
+
+  const uScene = getUniforms(progScene, [
+    'uRes', 'uTime', 'uCamPos', 'uCamMat', 'uFovScale', 'uEncodePacked',
+    'uNoise', 'uNormalMap', 'uRoughnessMap', 'uAO', 'uShadows', 'uSSS',
+    'uReflection', 'uCaustics', 'uFresnel', 'uVolFog', 'uBloom', 'uACES'
+  ]);
+  const uBright = getUniforms(progBright, ['uTex', 'uEncodePacked']);
+  const uBlur = getUniforms(progBlur, ['uTex', 'uDir']);
+  const uComp = getUniforms(progComp, [
+    'uScene', 'uSceneBase', 'uBloom0', 'uBloom1', 'uBloom2', 'uBloom3',
+    'uBloom', 'uACES', 'uSplit', 'uSplitPos', 'uEncodePacked', 'uTime'
+  ]);
+
+  // ---------------------------------------------------------------------------
+  // Framebuffer Pyramid Management
+  // ---------------------------------------------------------------------------
+  function createFBO(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, gl.RGBA, texType, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, texFilter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, texFilter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { fbo, tex, w, h };
+  }
+
+  function destroyFBO(obj) {
+    if (!obj) return;
+    gl.deleteFramebuffer(obj.fbo);
+    gl.deleteTexture(obj.tex);
+  }
+
+  let fboScene = null, fboSceneBase = null;
+  let bloomA = [], bloomB = [];
+  let renderW = 0, renderH = 0;
+
+  function resizeBuffers() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const maxW = state.quality > 1.0 ? 1560 : (state.quality > 0.75 ? 1280 : 960);
+    const rawW = Math.floor(window.innerWidth * dpr * state.quality);
+    const rawH = Math.floor(window.innerHeight * dpr * state.quality);
+    const scale = rawW > maxW ? maxW / rawW : 1.0;
+    const w = Math.max(320, Math.floor(rawW * scale));
+    const h = Math.max(200, Math.floor(rawH * scale));
+
+    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+
+    if (w === renderW && h === renderH && fboScene) return;
+    renderW = w;
+    renderH = h;
+
+    destroyFBO(fboScene);
+    destroyFBO(fboSceneBase);
+    bloomA.forEach(destroyFBO);
+    bloomB.forEach(destroyFBO);
+    bloomA = [];
+    bloomB = [];
+
+    fboScene = createFBO(w, h);
+    fboSceneBase = createFBO(w, h);
+
+    let bw = Math.max(16, w >> 1), bh = Math.max(16, h >> 1);
+    for (let i = 0; i < 4; i++) {
+      bloomA.push(createFBO(bw, bh));
+      bloomB.push(createFBO(bw, bh));
+      bw = Math.max(16, bw >> 1);
+      bh = Math.max(16, bh >> 1);
+    }
+  }
+
+  window.addEventListener('resize', resizeBuffers);
+  resizeBuffers();
+
+  // ---------------------------------------------------------------------------
+  // Camera Math
+  // ---------------------------------------------------------------------------
+  function buildCameraBasis(pos, target) {
+    const fx = target[0] - pos[0], fy = target[1] - pos[1], fz = target[2] - pos[2];
+    const fl = Math.hypot(fx, fy, fz);
+    const fwd = [fx / fl, fy / fl, fz / fl];
+    // right = normalize(cross(fwd, up))
+    const rx = fwd[1] * 0 - fwd[2] * 1;
+    const ry = fwd[2] * 0 - fwd[0] * 0;
+    const rz = fwd[0] * 1 - fwd[1] * 0;
+    const rl = Math.hypot(rx, ry, rz) || 1;
+    const right = [rx / rl, ry / rl, rz / rl];
+    // up = cross(right, fwd)
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0]
+    ];
+    return new Float32Array([
+      right[0], right[1], right[2],
+      up[0],    up[1],    up[2],
+      fwd[0],   fwd[1],   fwd[2]
+    ]);
+  }
+
+  function renderSceneTo(fbo, flagsArr, camPos, camMat, fovScale) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.fbo);
+    gl.viewport(0, 0, fbo.w, fbo.h);
+    gl.useProgram(progScene);
+
+    gl.uniform2f(uScene.uRes, fbo.w, fbo.h);
+    gl.uniform1f(uScene.uTime, state.time);
+    gl.uniform3f(uScene.uCamPos, camPos[0], camPos[1], camPos[2]);
+    gl.uniformMatrix3fv(uScene.uCamMat, false, camMat);
+    gl.uniform1f(uScene.uFovScale, fovScale);
+    gl.uniform1f(uScene.uEncodePacked, useFloatFBO ? 0.0 : 1.0);
+
+    gl.uniform1f(uScene.uNoise,        flagsArr[1]);
+    gl.uniform1f(uScene.uNormalMap,    flagsArr[2]);
+    gl.uniform1f(uScene.uRoughnessMap, flagsArr[3]);
+    gl.uniform1f(uScene.uAO,           flagsArr[4]);
+    gl.uniform1f(uScene.uShadows,      flagsArr[5]);
+    gl.uniform1f(uScene.uSSS,          flagsArr[6]);
+    gl.uniform1f(uScene.uReflection,   flagsArr[7]);
+    gl.uniform1f(uScene.uCaustics,     flagsArr[8]);
+    gl.uniform1f(uScene.uFresnel,      flagsArr[9]);
+    gl.uniform1f(uScene.uVolFog,       flagsArr[10]);
+    gl.uniform1f(uScene.uBloom,        flagsArr[11]);
+    gl.uniform1f(uScene.uACES,         flagsArr[12]);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  const ZERO_FLAGS = new Array(13).fill(0);
+
+  // ---------------------------------------------------------------------------
+  // UI Wiring
+  // ---------------------------------------------------------------------------
+  const stepRail = document.getElementById('step-rail');
+  const passList = document.getElementById('pass-list');
+  const quoteText = document.getElementById('quote-text');
+  const stepKicker = document.getElementById('step-kicker');
+  const splitLine = document.getElementById('split-line');
+  const splitHandle = document.getElementById('split-handle');
+  const splitLabels = document.getElementById('split-labels');
+  const splitRightLabel = document.getElementById('split-right-label');
+  const passesDrawer = document.getElementById('passes-drawer');
+  const btnAutoplay = document.getElementById('btn-autoplay');
+  const labelAutoplay = document.getElementById('label-autoplay');
+  const iconPlaySeq = document.getElementById('icon-play-seq');
+  const btnSplit = document.getElementById('btn-split');
+  const btnPause = document.getElementById('btn-pause');
+  const iconPause = document.getElementById('icon-pause');
+  const fpsBadge = document.getElementById('fps-badge');
+
+  // Build bottom 0–12 step buttons
+  PASSES.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.step = p.id;
+    btn.className = 'step-btn h-8 px-2.5 rounded-xl border border-white/10 text-xs font-mono text-amber-100/80 whitespace-nowrap flex items-center gap-1 flex-shrink-0';
+    btn.title = `${p.id} · ${p.name}`;
+    btn.innerHTML = p.id === 0 ? '0' : `<span>${p.id}</span><span class="hidden lg:inline font-sans text-xs opacity-90">${p.short}</span>`;
+    btn.addEventListener('click', () => {
+      stopAutoplay();
+      setStep(p.id);
+    });
+    stepRail.appendChild(btn);
+  });
+
+  // Build individual pass toggle rows in drawer
+  PASSES.slice(1).forEach((p) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.dataset.passId = p.id;
+    row.className = 'pass-row w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left hover:bg-white/10 transition-colors';
+    row.innerHTML = `
+      <div class="min-w-0">
+        <div class="text-xs font-medium text-amber-50 truncate"><span class="font-mono text-amber-300/85 mr-1.5">${p.id}</span>${p.name}</div>
+      </div>
+      <div class="toggle-pill"></div>
+    `;
+    row.addEventListener('click', () => {
+      stopAutoplay();
+      state.flags[p.id] = state.flags[p.id] ? 0 : 1;
+      syncUI(p);
+    });
+    passList.appendChild(row);
+  });
+
+  function setStep(n) {
+    state.step = Math.max(0, Math.min(12, n));
+    for (let i = 1; i <= 12; i++) {
+      state.flags[i] = i <= state.step ? 1 : 0;
+    }
+    syncUI(PASSES[state.step]);
+  }
+
+  function syncUI(focusPass) {
+    // Update step rail highlights
+    const activeCount = state.flags.slice(1).reduce((a, b) => a + b, 0);
+    stepRail.querySelectorAll('.step-btn').forEach((btn) => {
+      const id = Number(btn.dataset.step);
+      btn.classList.remove('active', 'passed');
+      if (id === state.step && activeCount === state.step) {
+        btn.classList.add('active');
+      } else if (id > 0 && state.flags[id]) {
+        btn.classList.add('passed');
+      } else if (id === 0 && activeCount === 0) {
+        btn.classList.add('active');
+      }
+    });
+
+    // Ensure active button scrolls into view on mobile
+    const activeBtn = stepRail.querySelector('.step-btn.active');
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    // Update drawer toggles
+    passList.querySelectorAll('.pass-row').forEach((row) => {
+      const id = Number(row.dataset.passId);
+      row.classList.toggle('on', Boolean(state.flags[id]));
+    });
+
+    // Update subtitle & kicker
+    const p = focusPass || PASSES[state.step];
+    const labelName = p.id === 0 ? 'Base Scene' : p.name;
+    stepKicker.textContent = `${activeCount} / 12 active · ${labelName}`;
+    splitRightLabel.textContent = `${activeCount} / 12 · ${activeCount === 12 ? 'ACES Filmic' : p.short}`;
+
+    if (quoteText.textContent !== p.quote) {
+      quoteText.textContent = p.quote;
+    }
+  }
+
+  function stopAutoplay() {
+    state.autoplay = false;
+    labelAutoplay.textContent = 'Replay 0→12';
+    iconPlaySeq.innerHTML = '<path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/>';
+  }
+
+  function toggleAutoplay() {
+    if (state.autoplay) {
+      stopAutoplay();
+      return;
+    }
+    state.autoplay = true;
+    state.autoplayTimer = 0;
+    setStep(0);
+    labelAutoplay.textContent = 'Stop';
+    iconPlaySeq.innerHTML = '<rect x="2.5" y="2.5" width="7" height="7" rx="1"/>';
+  }
+
+  function updateSplitUI() {
+    const show = state.split;
+    splitLine.style.display = show ? 'block' : 'none';
+    splitHandle.style.display = show ? 'flex' : 'none';
+    splitLabels.style.display = show ? 'flex' : 'none';
+    const pct = (state.splitPos * 100).toFixed(2) + '%';
+    splitLine.style.left = pct;
+    splitHandle.style.left = pct;
+    btnSplit.classList.toggle('bg-amber-400', show);
+    btnSplit.classList.toggle('text-neutral-950', show);
+    btnSplit.classList.toggle('hover:bg-white/10', !show);
+  }
+
+  btnAutoplay.addEventListener('click', toggleAutoplay);
+  document.getElementById('btn-prev').addEventListener('click', () => { stopAutoplay(); setStep(state.step - 1); });
+  document.getElementById('btn-next').addEventListener('click', () => { stopAutoplay(); setStep(state.step + 1); });
+  document.getElementById('btn-passes').addEventListener('click', () => {
+    state.drawerOpen = !state.drawerOpen;
+    passesDrawer.classList.toggle('hidden-drawer', !state.drawerOpen);
+  });
+  document.getElementById('btn-close-drawer').addEventListener('click', () => {
+    state.drawerOpen = false;
+    passesDrawer.classList.add('hidden-drawer');
+  });
+  document.getElementById('btn-all-off').addEventListener('click', () => { stopAutoplay(); setStep(0); });
+  document.getElementById('btn-all-on').addEventListener('click', () => { stopAutoplay(); setStep(12); });
+
+  btnSplit.addEventListener('click', () => {
+    state.split = !state.split;
+    updateSplitUI();
+  });
+
+  btnPause.addEventListener('click', () => {
+    state.paused = !state.paused;
+    iconPause.innerHTML = state.paused
+      ? '<path d="M2.5 1.8l7.5 4.2-7.5 4.2V1.8z"/>'
+      : '<rect x="2" y="2" width="3" height="8" rx="0.6"/><rect x="7" y="2" width="3" height="8" rx="0.6"/>';
+  });
+
+  function toggleHUD() {
+    state.hudHidden = !state.hudHidden;
+    document.body.classList.toggle('hud-hidden', state.hudHidden);
+    document.getElementById('btn-show-hud').classList.toggle('hidden', !state.hudHidden);
+  }
+  document.getElementById('btn-hide').addEventListener('click', toggleHUD);
+  document.getElementById('btn-show-hud').addEventListener('click', toggleHUD);
+
+  // Camera preset buttons
+  document.querySelectorAll('.cam-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.cam;
+      const preset = CAM_PRESETS[id];
+      if (!preset) return;
+      state.camPreset = id;
+      state.camGoal = { ...preset, target: [...preset.target] };
+      document.querySelectorAll('.cam-btn').forEach((b) => {
+        const active = b.dataset.cam === id;
+        b.classList.toggle('bg-amber-400/20', active);
+        b.classList.toggle('text-amber-200', active);
+        b.classList.toggle('border-amber-400/40', active);
+        b.classList.toggle('bg-white/5', !active);
+        b.classList.toggle('border-white/10', !active);
+      });
+    });
+  });
+
+  // Render scale buttons
+  document.querySelectorAll('.q-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.quality = Number(btn.dataset.q);
+      document.querySelectorAll('.q-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-amber-400/25', active);
+        b.classList.toggle('text-amber-200', active);
+        b.classList.toggle('font-medium', active);
+        b.classList.toggle('bg-white/5', !active);
+        b.classList.toggle('text-amber-100/75', !active);
+      });
+      resizeBuffers();
+    });
+  });
+
+  // Pointer orbit controls on canvas
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.camGoal.yaw -= dx * 0.0065;
+    state.camGoal.pitch = Math.max(0.035, Math.min(0.68, state.camGoal.pitch + dy * 0.0045));
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.camGoal.dist = Math.max(3.2, Math.min(14.5, state.camGoal.dist + e.deltaY * 0.0048));
+  }, { passive: false });
+
+  // Split divider drag
+  let splitDragging = false;
+  splitHandle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    splitDragging = true;
+    splitHandle.setPointerCapture(e.pointerId);
+  });
+  splitHandle.addEventListener('pointermove', (e) => {
+    if (!splitDragging) return;
+    state.splitPos = Math.max(0.06, Math.min(0.94, e.clientX / window.innerWidth));
+    updateSplitUI();
+  });
+  splitHandle.addEventListener('pointerup', () => { splitDragging = false; });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stopAutoplay(); setStep(state.step + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAutoplay(); setStep(state.step - 1); }
+    else if (e.key === 'p' || e.key === 'P') { toggleAutoplay(); }
+    else if (e.key === 'c' || e.key === 'C') { state.split = !state.split; updateSplitUI(); }
+    else if (e.key === 'h' || e.key === 'H') { toggleHUD(); }
+    else if (e.key === 'r' || e.key === 'R') {
+      const p = CAM_PRESETS.hero;
+      state.camGoal = { ...p, target: [...p.target] };
+    }
+  });
+
+  // Expose tiny debug hook for automated inspection if needed
+  window.__SHOWCASE__ = {
+    setStep: (n) => { stopAutoplay(); setStep(n); state.dirty = true; },
+    setSplit: (on, pos = 0.5) => { state.split = Boolean(on); state.splitPos = pos; updateSplitUI(); state.dirty = true; },
+    setCam: (id) => {
+      const preset = CAM_PRESETS[id];
+      if (preset) {
+        state.cam = { ...preset, target: [...preset.target] };
+        state.camGoal = { ...preset, target: [...preset.target] };
+        state.dirty = true;
+      }
+    },
+    setFlag: (id, v) => { state.flags[id] = v ? 1 : 0; syncUI(PASSES[id]); state.dirty = true; },
+    setPaused: (v) => { state.paused = Boolean(v); state.dirty = true; },
+    renderNow: () => { renderSingleFrame(); }
+  };
+
+  syncUI(PASSES[12]);
+
+  // ---------------------------------------------------------------------------
+  // Animation Loop
+  // ---------------------------------------------------------------------------
+  let lastTS = performance.now();
+  let fpsFrames = 0, fpsAcc = 0;
+  state.dirty = true;
+
+  function renderSingleFrame() {
+    const swayX = Math.sin(state.time * 0.42) * 0.075;
+    const swayY = Math.sin(state.time * 0.68) * 0.032;
+    const cy = Math.cos(state.cam.yaw), sy = Math.sin(state.cam.yaw);
+    const cp = Math.cos(state.cam.pitch), sp = Math.sin(state.cam.pitch);
+    const camPos = [
+      state.cam.target[0] + sy * cp * state.cam.dist + swayX,
+      Math.max(0.28, state.cam.target[1] + sp * state.cam.dist + swayY),
+      state.cam.target[2] + cy * cp * state.cam.dist
+    ];
+    const camMat = buildCameraBasis(camPos, state.cam.target);
+    const fovScale = Math.tan((state.cam.fov * Math.PI) / 360.0);
+
+    gl.bindVertexArray(vao);
+    renderSceneTo(fboScene, state.flags, camPos, camMat, fovScale);
+
+    if (state.split) {
+      renderSceneTo(fboSceneBase, ZERO_FLAGS, camPos, camMat, fovScale);
+    }
+
+    if (state.flags[11]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA[0].fbo);
+      gl.viewport(0, 0, bloomA[0].w, bloomA[0].h);
+      gl.useProgram(progBright);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+      gl.uniform1i(uBright.uTex, 0);
+      gl.uniform1f(uBright.uEncodePacked, useFloatFBO ? 0.0 : 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(progBlur);
+      for (let i = 0; i < 4; i++) {
+        const srcTex = (i === 0) ? bloomA[0].tex : bloomA[i - 1].tex;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB[i].fbo);
+        gl.viewport(0, 0, bloomB[i].w, bloomB[i].h);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, srcTex);
+        gl.uniform1i(uBlur.uTex, 0);
+        gl.uniform2f(uBlur.uDir, (1.45 / bloomB[i].w), 0.0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA[i].fbo);
+        gl.viewport(0, 0, bloomA[i].w, bloomA[i].h);
+        gl.bindTexture(gl.TEXTURE_2D, bloomB[i].tex);
+        gl.uniform2f(uBlur.uDir, 0.0, (1.45 / bloomA[i].h));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(progComp);
+
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fboSceneBase.tex);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloomA[0].tex);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bloomA[1].tex);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, bloomA[2].tex);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bloomA[3].tex);
+
+    gl.uniform1i(uComp.uScene, 0);
+    gl.uniform1i(uComp.uSceneBase, 1);
+    gl.uniform1i(uComp.uBloom0, 2);
+    gl.uniform1i(uComp.uBloom1, 3);
+    gl.uniform1i(uComp.uBloom2, 4);
+    gl.uniform1i(uComp.uBloom3, 5);
+    gl.uniform1f(uComp.uBloom, state.flags[11]);
+    gl.uniform1f(uComp.uACES, state.flags[12]);
+    gl.uniform1f(uComp.uSplit, state.split ? 1.0 : 0.0);
+    gl.uniform1f(uComp.uSplitPos, state.splitPos);
+    gl.uniform1f(uComp.uEncodePacked, useFloatFBO ? 0.0 : 1.0);
+    gl.uniform1f(uComp.uTime, state.time);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    state.dirty = false;
+  }
+
+  // Mark dirty on any UI or pointer interaction
+  document.addEventListener('click', () => { state.dirty = true; });
+  canvas.addEventListener('pointermove', () => { if (dragging) state.dirty = true; });
+  canvas.addEventListener('wheel', () => { state.dirty = true; });
+  splitHandle.addEventListener('pointermove', () => { if (splitDragging) state.dirty = true; });
+  window.addEventListener('resize', () => { state.dirty = true; });
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTS) * 0.001);
+    lastTS = now;
+
+    if (!state.paused) {
+      state.time += dt;
+      state.dirty = true;
+    }
+
+    if (state.autoplay) {
+      state.autoplayTimer += dt;
+      if (state.autoplayTimer >= 2.2) {
+        state.autoplayTimer = 0;
+        if (state.step < 12) {
+          setStep(state.step + 1);
+          state.dirty = true;
+        } else {
+          stopAutoplay();
+        }
+      }
+    }
+
+    // Smooth camera interpolation
+    const camMoved =
+      Math.abs(state.camGoal.yaw - state.cam.yaw) > 0.0004 ||
+      Math.abs(state.camGoal.pitch - state.cam.pitch) > 0.0004 ||
+      Math.abs(state.camGoal.dist - state.cam.dist) > 0.002 ||
+      Math.abs(state.camGoal.target[0] - state.cam.target[0]) > 0.002 ||
+      Math.abs(state.camGoal.target[1] - state.cam.target[1]) > 0.002 ||
+      Math.abs(state.camGoal.target[2] - state.cam.target[2]) > 0.002;
+    if (camMoved) {
+      const lerp = 1.0 - Math.exp(-dt * 5.8);
+      state.cam.yaw += (state.camGoal.yaw - state.cam.yaw) * lerp;
+      state.cam.pitch += (state.camGoal.pitch - state.cam.pitch) * lerp;
+      state.cam.dist += (state.camGoal.dist - state.cam.dist) * lerp;
+      state.cam.fov += (state.camGoal.fov - state.cam.fov) * lerp;
+      for (let i = 0; i < 3; i++) {
+        state.cam.target[i] += (state.camGoal.target[i] - state.cam.target[i]) * lerp;
+      }
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      renderSingleFrame();
+      fpsFrames++;
+      fpsAcc += dt;
+      if (fpsAcc >= 0.5) {
+        const fps = Math.round(fpsFrames / fpsAcc);
+        fpsBadge.textContent = `${fps} fps`;
+        fpsFrames = 0;
+        fpsAcc = 0;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
